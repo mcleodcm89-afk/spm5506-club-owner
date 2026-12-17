@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club Owner: A Sport Finance Simulation (SPM 5506)</title>
+<style>
+:root {
+  --ink: #1a1a1a; --ink-2: #4a4a4a; --bg: #ffffff; --panel: #f5f6f8; --line: #c9ced6;
+  --brand: #0b4f9c; --brand-ink: #ffffff; --brand-2: #e8f0fa;
+  --ok-ink: #17602b; --ok-bg: #e5f3e8; --warn-ink: #7a4d00; --warn-bg: #fff3d4; --bad-ink: #a1200f; --bad-bg: #fde7e5;
+  --focus: #b3530a;
+  --series-1: #257de0; --series-2: #c2541b;
+}
+* { box-sizing: border-box; }
+html { font-size: 100%; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.5; color: var(--ink); background: var(--bg); }
+.skip { position: absolute; left: -999px; top: 0; background: var(--brand); color: #fff; padding: .5rem 1rem; z-index: 10; }
+.skip:focus { left: .5rem; top: .5rem; }
+header.site { background: var(--brand); color: #fff; padding: .75rem 1rem; }
+header.site .inner { max-width: 62rem; margin: 0 auto; display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: baseline; justify-content: space-between; }
+header.site .title { font-weight: 700; font-size: 1.1rem; margin: 0; }
+header.site .meta { font-size: .9rem; }
+main { max-width: 62rem; margin: 0 auto; padding: 1rem; }
+h1 { font-size: 1.6rem; line-height: 1.25; margin: .5rem 0 1rem; }
+h2 { font-size: 1.3rem; margin: 1.75rem 0 .5rem; }
+h3 { font-size: 1.1rem; margin: 1.25rem 0 .5rem; }
+h1:focus, h2:focus { outline: none; }
+p, li { max-width: 46rem; }
+a { color: var(--brand); }
+a:focus, button:focus, input:focus, select:focus, textarea:focus, summary:focus, [tabindex]:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+.lead { font-size: 1.05rem; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+.callout { border-left: 6px solid var(--brand); background: var(--brand-2); padding: .75rem 1rem; margin: 1rem 0; border-radius: 0 8px 8px 0; }
+.callout.warn { border-color: var(--warn-ink); background: var(--warn-bg); }
+.callout.bad { border-color: var(--bad-ink); background: var(--bad-bg); }
+.callout.ok { border-color: var(--ok-ink); background: var(--ok-bg); }
+.callout > :first-child { margin-top: 0; } .callout > :last-child { margin-bottom: 0; }
+.grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.card { border: 1px solid var(--line); border-radius: 8px; padding: 1rem; background: #fff; }
+.card h3 { margin-top: 0; }
+.field { margin: 0 0 1.1rem; }
+.field label, .field .label { display: block; font-weight: 600; margin-bottom: .2rem; }
+.hint { display: block; color: var(--ink-2); font-size: .92rem; margin-bottom: .3rem; }
+.error { display: block; color: var(--bad-ink); font-weight: 600; font-size: .95rem; margin-top: .25rem; }
+input[type=text], input[type=number], select, textarea { font: inherit; color: var(--ink); background: #fff; border: 2px solid #6b7280; border-radius: 6px; padding: .45rem .6rem; max-width: 100%; }
+input[type=number] { width: 9rem; }
+input[type=text] { width: 22rem; }
+textarea { width: 100%; min-height: 9rem; }
+[aria-invalid=true] { border-color: var(--bad-ink); }
+.unit { margin-left: .35rem; color: var(--ink-2); }
+button, .btn { font: inherit; font-weight: 600; border-radius: 6px; padding: .6rem 1.1rem; border: 2px solid var(--brand); background: var(--brand); color: var(--brand-ink); cursor: pointer; min-height: 44px; }
+button.secondary { background: #fff; color: var(--brand); }
+button.link { background: none; border: none; color: var(--brand); text-decoration: underline; padding: .25rem; min-height: 0; font-weight: 400; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.25rem 0; align-items: center; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; padding: .75rem 1rem 1rem; margin: 0 0 1rem; }
+legend { font-weight: 700; padding: 0 .35rem; }
+.radio { display: flex; gap: .5rem; align-items: flex-start; margin: .4rem 0; }
+.radio input { width: 1.25rem; height: 1.25rem; margin-top: .2rem; }
+.table-wrap { overflow-x: auto; margin: .5rem 0 1rem; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+caption { text-align: left; font-weight: 700; padding: .25rem 0 .4rem; }
+th, td { border-bottom: 1px solid var(--line); padding: .4rem .5rem; text-align: left; vertical-align: top; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.total th, tr.total td { font-weight: 700; border-top: 2px solid var(--ink-2); }
+thead th { background: var(--panel); }
+.badge { display: inline-block; font-weight: 700; font-size: .85rem; padding: .05rem .45rem; border-radius: 999px; white-space: nowrap; }
+.b0 { color: var(--ok-ink); background: var(--ok-bg); }
+.b1 { color: var(--warn-ink); background: var(--warn-bg); }
+.b2 { color: var(--bad-ink); background: var(--bad-bg); }
+.tag { font-size: .8rem; font-weight: 700; border: 1px solid var(--ink-2); border-radius: 4px; padding: 0 .3rem; margin-left: .3rem; white-space: nowrap; }
+.kpis { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); margin: 1rem 0; }
+.kpi { border: 1px solid var(--line); border-radius: 8px; padding: .6rem .75rem; }
+.kpi .k { font-size: .85rem; color: var(--ink-2); display: block; }
+.kpi .v { font-size: 1.35rem; font-weight: 700; display: block; font-variant-numeric: tabular-nums; }
+.kpi .d { font-size: .85rem; display: block; }
+.dec-grid { display: grid; gap: 0 1.5rem; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); }
+.sticky-proj { position: sticky; bottom: 0; }
+details { margin: .75rem 0; }
+summary { cursor: pointer; font-weight: 600; padding: .25rem 0; }
+.receipt { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85rem; word-break: break-all; min-height: 7rem; }
+.wc { font-size: .92rem; color: var(--ink-2); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.chart svg { width: 100%; height: auto; max-width: 40rem; display: block; }
+.legend { display: flex; gap: 1.25rem; flex-wrap: wrap; font-size: .92rem; margin: .25rem 0; }
+.legend span::before { content: ""; display: inline-block; width: 1.5rem; height: 0; border-top: 3px solid var(--series-1); vertical-align: middle; margin-right: .4rem; }
+.legend span.s2::before { border-top: 3px dashed var(--series-2); }
+.two-col { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); align-items: start; }
+th.sub { background: var(--panel); font-weight: 700; }
+.ok-text { color: var(--ok-ink); } .bad-text { color: var(--bad-ink); }
+.ratio-task { display: grid; gap: 0 1rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
+.ratio-task .actions { grid-column: 1 / -1; }
+.ratio-item input[type=text] { width: 10rem; }
+.feedback p { margin: .25rem 0 0; }
+fieldset.plain { border: 0; padding: 0; margin: 0; }
+fieldset:disabled { opacity: .7; }
+.mv { margin: .25rem 0 1rem; }
+section.club { margin: 1.5rem 0; }
+section.club h2 { margin-top: 0; }
+footer.site { max-width: 62rem; margin: 2rem auto 1rem; padding: 0 1rem; font-size: .88rem; color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+@media (max-width: 30rem) { input[type=text] { width: 100%; } h1 { font-size: 1.35rem; } }
+@media (forced-colors: active) { .badge, .tag, .kpi, .card, .panel { border: 1px solid CanvasText; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><div class="inner"><p class="title">Club Owner: Sport Finance Simulation</p><p class="meta" id="hdr-meta">SPM 5506</p></div></header>
+<main id="main" tabindex="-1"></main>
+<div id="sr-status" class="sr-only" role="status" aria-live="polite"></div>
+<footer class="site"><p>Clubs are anonymised. Starting statements are based on real clubs’ published accounts, converted to US dollars; later seasons are simulated from your decisions. Everything runs in your browser: nothing you type is sent anywhere.</p><p>Game version 3 (receipts start with R3.), built 17 December 2026.</p></footer>
+<script>
+window.APP_MODE = 'student';
+/*ENGINE-START*/
+var ENGINE = (function () {
+  'use strict';
+  var VERSION = 3;
+  var SEASONS = 5;
+  var MIN_WORDS = 30;
+  var SALT = 'SPM5506|club-owner|v3';
+
+  /* ---------- hashing and seeded random numbers ---------- */
+  function cyrb53(str, seed) {
+    seed = seed || 0;
+    var h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+    for (var i = 0, ch; i < str.length; i++) {
+      ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+  }
+  function hashHex(str) { return cyrb53(str).toString(16).padStart(14, '0'); }
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function normal(rng) { var u = Math.max(rng(), 1e-9), v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+  function normName(n) { return String(n || '').trim().replace(/\s+/g, ' ').toLowerCase(); }
+  function parseCode(c) {
+    var raw = String(c || '').trim().toUpperCase().replace(/\s+/g, '');
+    var acc = /-ACC$/.test(raw);
+    return { code: acc ? raw.slice(0, -4) : raw, acc: acc };
+  }
+  function seedFrom(name, code) { return cyrb53(normName(name) + '|' + parseCode(code).code) % 4294967296; }
+  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  function r1(x) { return Math.round(x * 10) / 10; }
+
+  /* ---------- the six real clubs (base-year figures in each club's own currency, millions) ----------
+     Estimated lines are listed in `est` and flagged in the instructor data table. */
+  var CLUBS = [
+    {
+      id: 'packers', note: 'Real published figures for the year to 31 March 2020, converted to US$ millions. The club publishes an unclassified balance sheet, so the split into current and non-current items is an estimate.', health: 'healthy', sport: 'nfl', cur: 'USD', fx: 1, period: 'Year to 31 March 2020',
+      blurb: 'Major US pro football franchise in a small market. Shares national media revenue under a hard salary cap and floor.',
+      ownership: 'Owned by hundreds of thousands of fans. Shares pay no dividends and cannot be traded, so there is no market price. Can sell new shares to fans in a one-off "stock sale".',
+      base: { taPrev: 1065.0, B: 296.0, M: 120.0, C: 90.9, wages: 226.5, opex: 185.1, saleGain: 0, amort: 0, dep: 25.0, other: -35.4, ni: 34.9,
+        cash: 422.0, recv: 40.0, inv: 5.0, ppe: 383.6, regs: 136.0, otherNC: 56.4, curOther: 129.5, stDebt: 10.0, ltDebt: 134.4, otherNCL: 70.0, mv: null },
+      est: ['Split of local revenue into matchday and commercial', 'Depreciation', 'Split of the unclassified balance sheet into current and non-current items (receivables, inventory, current liabilities, current debt)'],
+      labels: { wages: 'Wages (player costs: players only, not staff)', regs: 'Unamortized player signing bonuses', cash: 'Cash and investments (incl. corporate reserve fund)', other: 'Investment results, interest and tax' },
+      sources: [
+        ['Green Bay Packers 2019/20 Annual Report to shareholders (balance sheet, revenue, player costs, net income)', 'https://shareholder.broadridge.com/pdf/gbp/green-bay-packers-2020-annual-report.pdf'],
+        ['Packers.com annual financial report articles, FY2021 to FY2026', 'https://www.packers.com/news/packers-finances-staying-in-good-shape-2025']
+      ],
+      real: {
+        name: 'Green Bay Packers', note: 'The NFL’s only community-owned team; it publishes its finances every year. Its wage figure is player costs only, so its wages-to-revenue ratio is not strictly comparable with the football clubs, whose figures include all staff.',
+        story: ['FY2021: empty stadiums cut local revenue from $210.9m to $61.8m and produced an operating loss, but investment gains kept net income positive.',
+          'FY2022 to FY2025: revenue grew every year with the NFL’s national media deals, reaching $719.1m in FY2025; the corporate reserve fund reached $536m in FY2024.',
+          'The club ran a fan stock sale in 2021–22 to fund stadium upgrades and developed the Titletown District next to Lambeau Field.'],
+        years: [{ label: 'FY2021', rev: 371.1, ni: 60.7 }, { label: 'FY2022', rev: 579.0, ni: 61.6 }, { label: 'FY2023', rev: 610.3, ni: 35.6 }, { label: 'FY2024', rev: 654.1, ni: 98.1 }, { label: 'FY2025', rev: 719.1, ni: 85.6 }],
+        outcome: 'Stable and profitable; no solvency risk.'
+      },
+      p: { tier: 0, tierMult: [1], parachute: 1, D0: 1.35, elast: 0.2, cap0: 230, Wleague: [225], Q0: 52, S0: 85, saleMult: 0, bookShare: 0, prize: 20, gB: 0.06, gC: 0.04,
+        ownerSeason: [80, 80, 80, 80, 80], ownerTotal: 80, distMax: 0, roi: 0.10, qk: 120, academyEff: 1, capexMax: 150, academyMax: 20, buyMax: 0, buyEff: 0,
+        relClause: 1, tierFill: [1], tierComm: [1], drift: 0, age: 2, rate: 0.045, sched: 0.07, covenant: 4, facility: 50, cashYield: 0.04, k: 6, amortRate: 0 }
+    },
+    {
+      id: 'bvb', note: 'Real published figures for the year to 30 June 2022, converted to US$ millions. A few line splits are estimates; all totals are as reported.', health: 'healthy', sport: 'football', cur: 'EUR', fx: 1.04, period: 'Year to 30 June 2022',
+      blurb: 'Big-stadium club in a top European league. Famous for buying young players cheaply, developing them and selling them on for large fees.',
+      ownership: 'Listed on a stock exchange; the members’ club keeps control. Low borrowing. Can issue new shares or pay small dividends.',
+      base: { taPrev: 450.5, B: 140.0, M: 22.7, C: 188.9, wages: 231.2, opex: 99.4, saleGain: 62.9, amort: 96.0, dep: 14.0, other: -5.9, ni: -31.9,
+        cash: 10.6, recv: 81.6, inv: 4.4, ppe: 172.5, regs: 127.8, otherNC: 61.6, curOther: 132.6, stDebt: 4.6, ltDebt: 12.5, otherNCL: 35.5, mv: 400.7 },
+      est: ['Split of revenue between broadcasting and commercial', 'Split of depreciation and amortisation'],
+      labels: {},
+      sources: [
+        ['Borussia Dortmund Annual Report 2022/2023: restated statement of financial position at 30 June 2022', 'https://report.bvb.de/annual-report/2022-2023/consolidated-financial-statements/consolidated-statement-of-financial-position.html'],
+        ['Borussia Dortmund Annual Report 2021/2022: income statement, share price at 30 June 2022 (EUR 3.63)', 'https://report.bvb.de/annual-report/2021-2022/consolidated-financial-statements/consolidated-statement-of-comprehensive-income.html'],
+        ['Borussia Dortmund Annual Reports 2022/23 to 2024/25 (trajectory)', 'https://report.bvb.de/annual-report/2024-2025/_assets/downloads/cfs-konzernabschluss-bvb-gb2425.pdf']
+      ],
+      real: {
+        name: 'Borussia Dortmund', note: 'A listed German club that funds itself by developing and selling players.',
+        story: ['Revenue (excluding transfers) rose from €351.6m to €526.0m in three years, and net transfer income stayed high every year.',
+          'The club returned to profit in 2022/23 (€9.6m) and earned €44.3m in 2023/24, the season it reached the Champions League final.',
+          'Equity stayed above €270m and borrowing stayed low throughout.'],
+        years: [{ label: '2022/23', rev: 418.2, wages: 236.2, ni: 9.6, equity: 282.7, tl: 229.1 }, { label: '2023/24', rev: 509.1, wages: 268.5, ni: 44.3, equity: 327.0, tl: 262.7 }, { label: '2024/25', rev: 526.0, wages: 268.3, ni: 6.5, equity: 326.3, tl: 289.3 }],
+        outcome: 'Healthy: profitable, low debt, funded by player sales.'
+      },
+      p: { tier: 0, tierMult: [1, 0.25, 0.06], parachute: 0.5, D0: 1.15, elast: 0.4, Wleague: [195, 40, 10], Q0: 60, S0: 75, saleMult: 1.5, bookShare: 0.25, prize: 45, gB: 0.04, gC: 0.04,
+        ownerSeason: [60, 60, 60, 60, 60], ownerTotal: 120, distMax: 20, roi: 0.08, qk: 35, academyEff: 1.3, capexMax: 60, academyMax: 25, buyMax: 120, buyEff: 1,
+        relClause: 0.7, tierFill: [1, 0.85, 0.7], tierComm: [1, 0.6, 0.4], drift: 0.03, age: 3, rate: 0.04, sched: 0.1, covenant: 4, facility: 60, cashYield: 0, amortRate: 0.5 }
+    },
+    {
+      id: 'manutd', note: 'Real published figures for the year to 30 June 2022, converted to US$ millions. A few line splits are estimates; all totals are as reported.', health: 'stretched', sport: 'football', cur: 'GBP', fx: 1.215, period: 'Year to 30 June 2022',
+      blurb: 'Global-brand European football club with huge commercial revenue. Shares trade on a US stock exchange. Carries large debt from an earlier takeover.',
+      ownership: 'Controlling family bought the club with borrowed money; outside shareholders own a minority. Can pay dividends or issue new shares.',
+      base: { taPrev: 1260.0, B: 214.9, M: 110.5, C: 257.8, wages: 384.2, opex: 144.4, saleGain: 24.8, amort: 150.0, dep: 14.0, other: -30.9, ni: -115.5,
+        cash: 121.2, recv: 113.8, inv: 2.2, ppe: 246.7, regs: 321.8, otherNC: 488.3, curOther: 389.0, stDebt: 105.8, ltDebt: 530.4, otherNCL: 140.8, mv: 1490 },
+      est: ['Split of non-wage operating expenses into other costs, depreciation and player amortisation', 'Market value converted from US$1.81bn at the 30 June 2022 exchange rate'],
+      labels: { wages: 'Wages (employee benefit expenses)' },
+      sources: [
+        ['Manchester United plc FY2022 results (revenue by stream, employee benefit expenses, operating expenses, net loss)', 'https://www.sportcal.com/?p=49950'],
+        ['Annual balance sheets FY2022 to FY2026 (stockanalysis.com, from SEC filings)', 'https://stockanalysis.com/stocks/manu/financials/balance-sheet/'],
+        ['Fiscal year-end market capitalisation', 'https://capital.com/en-int/markets/shares/manchester-united-share-price/market-cap']
+      ],
+      real: {
+        name: 'Manchester United plc', note: 'Leveraged buyout in 2005; listed on the New York Stock Exchange since 2012.',
+        story: ['Revenue reached records (£648.4m in FY2023, £666.5m in FY2025), but the club made a net loss every year.',
+          'Total debt stayed around £550m–£700m, and current liabilities were far larger than current assets every year.',
+          'A new investor bought about a quarter of the club in 2024, followed by job cuts; wages fell 14% in FY2025.'],
+        years: [{ label: 'FY2023', rev: 648.4, wages: 331.4, ni: -28.7, equity: 104.0, tl: 1214 }, { label: 'FY2024', rev: 661.8, wages: 364.7, ni: -113.2, equity: 144.9, tl: 1200 }, { label: 'FY2025', rev: 666.5, wages: 313.2, ni: -33.0, equity: 193.7, tl: 1444 }, { label: 'FY2026', rev: 677.6, ni: -43.0, equity: 150.4, tl: 1399 }],
+        outcome: 'Survived, but stretched: repeated losses, high debt, cost cuts.'
+      },
+      p: { tier: 0, tierMult: [1, 0.15, 0.04], parachute: 0.5, D0: 1.2, elast: 0.3, Wleague: [380, 30, 10], Q0: 60, S0: 60, saleMult: 1.0, bookShare: 0.5, prize: 70, gB: 0.02, gC: 0.03,
+        ownerSeason: [150, 150, 150, 150, 150], ownerTotal: 300, distMax: 40, roi: 0.07, qk: 35, academyEff: 0.8, capexMax: 150, academyMax: 30, buyMax: 250, buyEff: 1,
+        relClause: 0.75, tierFill: [1, 0.85, 0.7], tierComm: [1, 0.6, 0.4], drift: 0.03, age: 3, rate: 0.045, sched: 0, covenant: 5, facility: 180, cashYield: 0, amortRate: 0.45 }
+    },
+    {
+      id: 'porto', note: 'Real published figures for the year to 30 June 2022, converted to US$ millions. Revenue and some line splits are estimates derived from published reports.', health: 'stretched', sport: 'football', cur: 'EUR', fx: 1.04, period: 'Year to 30 June 2022',
+      blurb: 'Dominant club in a mid-sized European league. Domestic TV money is small, so it relies on European prize money and selling one or two stars every year.',
+      ownership: 'Member-controlled club with a listed company whose shares rarely trade. Limited ability to raise new equity; no dividends.',
+      base: { taPrev: 393.7, B: 70.0, M: 20.0, C: 53.7, wages: 82.6, opex: 62.4, saleGain: 85.0, amort: 40.0, dep: 5.0, other: -17.9, ni: 20.8,
+        cash: 4.8, recv: 104.6, inv: 3.2, ppe: 137.0, regs: 80.9, otherNC: 88.0, curOther: 149.4, stDebt: 98.4, ltDebt: 195.6, otherNCL: 86.7, mv: 27 },
+      est: ['Total assets at 30 June 2021 (€393.7m) from chartmill.com consolidated data', 'Revenue excluding player trading derived from the 2022/23 report (€166m was a 15.5% increase)', 'Revenue split, other operating costs and depreciation', 'Split of player trading result into sale gains and amortisation', 'Long-term debt split', 'Market value (about €1.20 per share × 22.5m shares; shares trade rarely)'],
+      labels: { wages: 'Wages (personnel costs)' },
+      sources: [
+        ['Record: FC Porto 2022/23 accounts with 2021/22 comparatives (total assets €418.5m, liabilities €530.1m, personnel costs, UEFA income, player trading)', 'https://www.record.pt/futebol/futebol-nacional/liga-betclic/fc-porto/detalhe/contas-do-fc-porto-os-detalhes-do-prejuizo-hoje-revelado'],
+        ['Net profit 2021/22 of €20.765m', 'https://pt.soccerway.com/noticias/sad-do-fc-porto-aprova-contas-com-99-9-dos-votos-dos-acionistas/0MsXiKzq'],
+        ['Current assets, inventories and current liabilities (chartmill.com consolidated balance sheet)', 'https://chartmill.com/stock/quote/FCP.LS/financials/balance-sheet'],
+        ['Trajectory: 2023/24 loss and equity; 2024/25 profit and equity', 'https://www.dn.pt/desporto/fc-porto-sad-com-prejuizo-de-21-milhoes-de-euros-na-epoca-2023-24']
+      ],
+      real: {
+        name: 'FC Porto SAD', note: 'A classic selling club: buys young players and sells them to richer leagues.',
+        story: ['2021/22 was profitable only because of player sales; operations excluding transfers roughly broke even.',
+          'Losses followed in 2022/23 (€47.6m) and 2023/24 (€21m); equity fell to about −€176m.',
+          'Under new leadership, 2024/25 returned a €39.2m profit and equity recovered to about −€10.5m.'],
+        years: [{ label: '2022/23', rev: 166.0, wages: 95.4, ni: -47.6, equity: -176.0, tl: 532.2 }, { label: '2023/24', ni: -21.0, equity: -113.8, tl: 520.9 }, { label: '2024/25', ni: 39.2, equity: -10.5, tl: 519.2 }],
+        outcome: 'Survived by selling players every year; negative equity throughout.'
+      },
+      p: { tier: 0, tierMult: [1, 0.2, 0.05], parachute: 0.5, D0: 0.9, elast: 0.6, Wleague: [50, 14, 5], Q0: 75, S0: 65, saleMult: 1.6, bookShare: 0.25, prize: 45, gB: 0.02, gC: 0.02,
+        ownerSeason: [10, 10, 10, 10, 10], ownerTotal: 30, distMax: 0, roi: 0.07, qk: 35, academyEff: 1.4, capexMax: 40, academyMax: 20, buyMax: 80, buyEff: 1,
+        relClause: 0.7, tierFill: [1, 0.85, 0.7], tierComm: [1, 0.6, 0.4], drift: 0.03, age: 3, rate: 0.05, sched: 0.05, covenant: 5, facility: 110, cashYield: 0, amortRate: 0.45 }
+    },
+    {
+      id: 'lyon', note: 'Real published figures for the year to 30 June 2023, converted to US$ millions. A few line splits are estimates; all totals are as reported.', health: 'distressed', sport: 'football', cur: 'EUR', fx: 1.09, period: 'Year to 30 June 2023',
+      blurb: 'Big European club with its own modern stadium, recently bought by an investor group that used borrowed money and loaded new debt onto the club.',
+      ownership: 'Controlled by an investment group that also owns other clubs; outside shareholders own a small stake. The owner’s own funds are limited.',
+      base: { taPrev: 651.6, B: 90.0, M: 37.7, C: 71.4, wages: 156.7, opex: 121.6, saleGain: 77.3, amort: 41.2, dep: 20.8, other: -35.1, ni: -99.0,
+        cash: 34.6, recv: 131.6, inv: 2.7, ppe: 444.3, regs: 53.3, otherNC: 75.1, curOther: 143.9, stDebt: 204.8, ltDebt: 253.7, otherNCL: 33.8, mv: 516.1 },
+      est: ['Split of revenue between media rights and commercial', 'Market value uses the €3.00 per share takeover offer price × 172.0m shares (June 2023)'],
+      labels: { wages: 'Wages (personnel costs)' },
+      sources: [
+        ['Eagle Football Group (ex-OL Groupe) 2022/23 annual results press release (income statement, simplified balance sheet)', 'https://echanges.dila.gouv.fr/OPENDATA/AMF/ACT/2023/10/FCACT066698_20231025.pdf'],
+        ['Eagle Football Group 2023/24 consolidated statements with 30 June 2023 comparatives (full balance sheet)', 'https://echanges.dila.gouv.fr/OPENDATA/AMF/ACT/2025/01/FCACT072724_20250127.pdf'],
+        ['Tender offer at €3.00 per share (June 2023)', 'https://echanges.dila.gouv.fr/OPENDATA/AMF/ACT/2023/07/FCACT065581_20230725.pdf'],
+        ['2024/25 annual results (net loss €201.1m)', 'https://markets.financialcontent.com/pennwell.oilgasjournal/article/actus-2025-11-28-eagle-football-group-annual-results-for-the-20242025-financial-year']
+      ],
+      real: {
+        name: 'Olympique Lyonnais (Eagle Football Group)', note: 'Taken over in December 2022 by a multi-club group that borrowed heavily.',
+        story: ['Personnel costs jumped from €99.4m to €156.7m in the first year of the new ownership, and the club lost €99.0m.',
+          'Debt kept rising; France’s financial regulator (DNCG) imposed provisional sanctions in late 2024 and ordered relegation in June 2025, overturned on appeal after new owner funding.',
+          'The 2024/25 net loss reached €201.1m; the investor stepped back and a new chair took over.'],
+        years: [{ label: '2023/24', rev: 264.1, wages: 161.9, ni: -25.7, equity: 39.4, tl: 791.2 }, { label: '2024/25', ni: -201.1 }],
+        outcome: 'Near-collapse: regulator-ordered relegation, overturned only after emergency owner funding.'
+      },
+      p: { tier: 0, tierMult: [1, 0.2, 0.05], parachute: 0.5, D0: 0.95, elast: 0.5, Wleague: [120, 25, 8], Q0: 58, S0: 55, saleMult: 1.4, bookShare: 0.3, prize: 40, gB: 0.03, gC: 0.03,
+        ownerSeason: [80, 60, 40, 20, 0], ownerTotal: 200, distMax: 0, roi: 0.06, qk: 35, academyEff: 1.2, capexMax: 30, academyMax: 15, buyMax: 60, buyEff: 1,
+        relClause: 0.75, tierFill: [1, 0.85, 0.7], tierComm: [1, 0.6, 0.4], drift: 0.03, age: 3, rate: 0.05, sched: 0.04, covenant: 4, facility: 60, cashYield: 0, amortRate: 0.6 }
+    },
+    {
+      id: 'derby', note: 'Revenue, wages, costs, net result and borrowings are real figures for the year to 30 June 2018, converted to US$ millions. Most of the balance sheet is estimated because the full accounts are not easily available.', health: 'distressed', sport: 'football', cur: 'GBP', fx: 1.32, period: 'Year to 30 June 2018',
+      blurb: 'Big-city club with a large stadium, stuck in the second division. Spends far more on wages than it earns, betting on promotion to the top division’s TV money.',
+      ownership: 'Local owner has covered losses for years but is running out of patience. Stadium was sold to a company the owner controls and is now rented.',
+      base: { taPrev: null, B: 8.1, M: 9.1, C: 11.9, wages: 46.8, opex: 18.6, saleGain: 3.9, amort: 6.5, dep: 1.0, other: 38.8, ni: -1.1,
+        cash: 2.0, recv: 8.0, inv: 0.5, ppe: 10.0, regs: 30.0, otherNC: 0, curOther: 20.0, stDebt: 3.0, ltDebt: 49.0, otherNCL: 9.0, mv: null },
+      est: ['Total assets one year earlier (not available; the game uses the year-end figure for both years, so average total assets equals year-end total assets)', 'The whole balance sheet except borrowings (£49m owed to the owner, £3m bank debt) and transfer payables', 'Player amortisation and depreciation', 'The "other" line is mainly the one-off £40m profit on selling the stadium to the owner'],
+      labels: { other: 'Stadium sale profit (one-off), interest and tax' },
+      sources: [
+        ['Swiss Ramble analysis of the 2017/18 accounts (club and holding company)', 'https://threadreaderapp.com/thread/1133292203944697856'],
+        ['Price of Football, Derby County 2017/18', 'https://priceoffootball.com/derby-county-2017-18-say-youll-be-there']
+      ],
+      real: {
+        name: 'Derby County', note: 'Chased promotion to the Premier League with a wage bill far above revenue.',
+        story: ['Wages were 155% of revenue in 2017/18; the club lost the 2019 play-off final, one game from Premier League TV money.',
+          'Selling the stadium to the owner’s company turned an underlying loss into a reported profit, but brought in no new cash from outside.',
+          'The club entered administration in September 2021, was deducted 21 points that season and was relegated to the third tier in 2022 before a new owner bought it.'],
+        years: [],
+        outcome: 'Administration (2021), 21-point deduction, relegation.'
+      },
+      p: { tier: 1, tierMult: [1, 0.10, 0.03], parachute: 0.45, D0: 0.85, elast: 0.4, Wleague: [140, 32, 9], Q0: 68, S0: 60, saleMult: 1.1, bookShare: 0.3, prize: 30, gB: 0.03, gC: 0.02,
+        ownerSeason: [50, 40, 30, 20, 0], ownerTotal: 140, distMax: 0, roi: 0.06, qk: 35, academyEff: 1.1, capexMax: 10, academyMax: 6, buyMax: 20, buyEff: 1,
+        relClause: 0.8, tierFill: [1, 0.85, 0.7], tierComm: [1.8, 1, 0.6], drift: 0.03, age: 3, rate: 0.05, sched: 0, covenant: 4, facility: 5, cashYield: 0, k: 2.5, amortRate: 0.22 }
+    }
+  ];
+
+  var EVENTS = [
+    { id: 'quiet', w: 3, title: 'A quiet off-season', text: 'No major outside shocks this season.' },
+    { id: 'rates', w: 1.5, title: 'Interest rates rise', text: 'Central banks raise rates. Your borrowing cost rises by 1.5 percentage points from this season on.', rate: 0.015 },
+    { id: 'tv', w: 1.5, title: 'New broadcast deal', text: 'The league agrees a new media deal. Broadcast revenue rises 6% from this season on.', tv: 0.06 },
+    { id: 'injury', w: 1.5, title: 'Key player injured', text: 'Your best player is injured for most of the season. Expect weaker results.', perf: -8 },
+    { id: 'sponsor', w: 1, title: 'Sponsor windfall', text: 'A one-off sponsorship bonus adds 5% to commercial revenue this season.', spons: 0.05 },
+    { id: 'costs', w: 1.5, title: 'Cost inflation', text: 'Travel, energy and staff costs jump. Other operating costs rise 5% from this season on.', opex: 0.05 },
+    { id: 'cup', w: 1, title: 'Cup run', text: 'A deep cup run adds prize and gate money worth about 2% of revenue.', cup: 0.02 }
+  ];
+
+  var SALES = [
+    { label: 'No sale', f: 0, q: 0, w: 0, s: 0 },
+    { label: 'Sell a squad player', f: 0.04, q: 1, w: 0.02, s: 0 },
+    { label: 'Sell a key player', f: 0.15, q: 6, w: 0.04, s: 3 },
+    { label: 'Sell your star player', f: 0.30, q: 12, w: 0.07, s: 8 }
+  ];
+
+  var FICT = {
+    city: ['Harborview', 'Northgate', 'Ashford', 'Kingsport', 'Westvale', 'Millbrook', 'Stonebridge', 'Lakemont', 'Redcliff', 'Eastholm', 'Fairhaven', 'Granton'],
+    fb: ['Rovers', 'Athletic', 'Wanderers', 'Sporting', 'FC', 'Town'],
+    nfl: ['Pioneers', 'Foundry', 'Gales', 'Timberwolves', 'Mariners']
+  };
+
+  function clubById(id) { for (var i = 0; i < CLUBS.length; i++) if (CLUBS[i].id === id) return CLUBS[i]; return null; }
+
+  /* ---------- game setup ---------- */
+  function setup(name, code) {
+    var seed = seedFrom(name, code);
+    var rng = mulberry32(seed);
+    var used = {};
+    var clubs = ['healthy', 'stretched', 'distressed'].map(function (cat) {
+      var pool = CLUBS.filter(function (a) { return a.health === cat; });
+      var a = pool[Math.floor(rng() * pool.length)];
+      var city, suf, list = a.sport === 'nfl' ? FICT.nfl : FICT.fb;
+      do { city = FICT.city[Math.floor(rng() * FICT.city.length)]; } while (used[city]);
+      used[city] = 1;
+      do { suf = list[Math.floor(rng() * list.length)]; } while (used['s:' + suf]);
+      used['s:' + suf] = 1;
+      return { arch: a.id, name: suf === 'FC' ? city + ' FC' : city + ' ' + suf };
+    });
+    for (var i = clubs.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)); var t = clubs[i]; clubs[i] = clubs[j]; clubs[j] = t; }
+    return { seed: seed, clubs: clubs };
+  }
+
+  function randoms(seed, k) {
+    var rng = mulberry32((seed ^ Math.imul(k + 1, 0x9E3779B1)) >>> 0);
+    var tot = EVENTS.reduce(function (s, e) { return s + e.w; }, 0);
+    var out = [];
+    for (var s = 0; s < SEASONS; s++) {
+      var x = rng() * tot, ev = 0;
+      for (var i = 0; i < EVENTS.length; i++) { x -= EVENTS[i].w; if (x <= 0) { ev = i; break; } }
+      if (s === 0 && EVENTS[ev].id === 'injury') ev = 0;
+      out.push({ ev: ev, noise: normal(rng) });
+    }
+    return out;
+  }
+
+  /* ---------- statements ---------- */
+  function finish(L) {
+    L.revenue = L.broadcast + L.matchday + L.commercial;
+    L.ca = L.cash + L.recv + L.inv;
+    L.ta = L.ca + L.ppe + L.regs + L.otherNC;
+    if (L.taPrev == null) L.taPrev = L.ta;
+    L.taAvg = (L.ta + L.taPrev) / 2;
+    L.cl = L.curOther + L.stDebt;
+    L.tl = L.cl + L.ltDebt + L.otherNCL;
+    L.equity = L.ta - L.tl;
+    L.debt = L.stDebt + L.ltDebt;
+    L.ratios = ratios(L);
+    return L;
+  }
+
+  function ratios(L) {
+    return {
+      current: L.ca / L.cl,
+      quick: (L.ca - L.inv) / L.cl,
+      assetTurnover: L.revenue / L.taAvg,
+      debtRatio: L.tl / L.ta,
+      margin: L.netIncome / L.revenue,
+      roe: L.equity > 0 ? L.netIncome / L.equity : 'nm',
+      mvb: L.mv == null ? 'na' : (L.equity > 0 ? L.mv / L.equity : 'nm'),
+      wageRev: L.wages / L.revenue
+    };
+  }
+
+  function baseState(club) {
+    var b = club.base, f = club.fx, p = club.p;
+    function c(x) { return x == null ? null : r1(x * f); }
+    var L = {
+      season: 0, label: 'Last season (actual)', broadcast: c(b.B), matchday: c(b.M), commercial: c(b.C), wages: c(b.wages), opex: c(b.opex),
+      saleGain: c(b.saleGain), amort: c(b.amort), dep: c(b.dep), interest: 0, other: c(b.other),
+      cash: c(b.cash), recv: c(b.recv), inv: c(b.inv), ppe: c(b.ppe), regs: c(b.regs), otherNC: c(b.otherNC),
+      curOther: c(b.curOther), stDebt: c(b.stDebt), ltDebt: c(b.ltDebt), otherNCL: c(b.otherNCL), mv: c(b.mv), taPrev: c(b.taPrev), perf: 50, outcome: '', fill: Math.min(1, p.D0), real: true
+    };
+    L.ebitda = L.broadcast + L.matchday + L.commercial - L.wages - L.opex;
+    L.playerNet = L.saleGain - L.amort;
+    L.netIncome = r1(b.ni * f);
+    L.other = r1(L.netIncome - (L.ebitda + L.playerNet - L.dep));
+    finish(L);
+    L.ebit = L.ebitda + L.playerNet - L.dep;
+    return L;
+  }
+
+  function initState(club) {
+    var p = club.p, L = baseState(club);
+    var R0 = L.revenue;
+    var nd0 = L.debt - L.cash;
+    var k = L.mv != null ? (L.mv + nd0) / R0 : p.k;
+    var st = {
+      season: 0, tier: p.tier, para: 0, W: L.wages, Q: p.Q0, S: p.S0, price: 1, cash: L.cash, debt: L.debt,
+      ppe: L.ppe, regs: L.regs, facRev: 0, academyPending: 0, academyStock: 0, baseRate: p.rate, tvBoost: 1,
+      opexMult: 1, rent: 0, ownerIn: 0, netOwner: 0, admin: false, history: [], rev0: R0, k: k, listed: L.mv != null,
+      recvR: L.recv / R0, invR: L.inv / R0, curR: L.curOther / (L.wages + L.opex), stShare: L.debt > 0 ? L.stDebt / L.debt : 0.2,
+      otherNC: L.otherNC, otherNCL: L.otherNCL, Btop: L.broadcast / p.tierMult[p.tier], M0: L.matchday, C0: L.commercial, O0: L.opex,
+      facilityUsed: 0
+    };
+    st.last = L;
+    st.equity0 = L.equity;
+    st.value0 = Math.max(1, k * R0 - nd0);
+    return st;
+  }
+
+  var RATIO_INFO = [
+    { key: 'current', name: 'Current ratio', group: 'Liquidity', formula: 'Current assets ÷ Current liabilities', why: 'Can the club pay the bills due in the next 12 months from assets that turn into cash within 12 months?' },
+    { key: 'quick', name: 'Quick ratio', group: 'Liquidity', formula: '(Current assets − Inventory) ÷ Current liabilities', why: 'A stricter liquidity test that leaves out inventory (for clubs, mostly merchandise), which may not sell quickly.' },
+    { key: 'assetTurnover', name: 'Total asset turnover', group: 'Asset management', formula: 'Revenue ÷ Average total assets, where average total assets = (this year-end + last year-end) ÷ 2', why: 'How much revenue each dollar of assets produces over the year. Stadium-owning clubs usually have low turnover.' },
+    { key: 'debtRatio', name: 'Debt ratio', group: 'Leverage', formula: 'Total liabilities ÷ Total assets', why: 'How much of the club is financed by creditors instead of owners. Above 1.0 means liabilities exceed assets (negative equity).' },
+    { key: 'margin', name: 'Net profit margin', group: 'Profitability', formula: 'Net income ÷ Revenue', why: 'How much of each revenue dollar is left after all costs, player trading, interest and tax.' },
+    { key: 'roe', name: 'Return on equity', group: 'Profitability', formula: 'Net income ÷ Total equity', why: 'The return earned on the owners’ stake. Not meaningful when equity is zero or negative.' },
+    { key: 'wageRev', name: 'Wages-to-revenue', group: 'Sport-specific', formula: 'Wages ÷ Revenue', why: 'Use the Wages line on the income statement (shown as a cost, so use the amount without the minus sign). The most watched number in club finance. UEFA’s squad cost rule caps a similar ratio at 70%.' }
+  ];
+  function ratioInfo(key) { for (var i = 0; i < RATIO_INFO.length; i++) if (RATIO_INFO[i].key === key) return RATIO_INFO[i]; return null; }
+  var PCT = { margin: 1, roe: 1, wageRev: 1 };
+
+  function ratioStatus(key, v) {
+    if (v === 'na') return { word: 'Not available', level: 1 };
+    if (v === 'nm') return { word: 'Danger', level: 2 };
+    var lv;
+    switch (key) {
+      case 'current': lv = v >= 1.2 ? 0 : v >= 0.8 ? 1 : 2; break;
+      case 'quick': lv = v >= 1.0 ? 0 : v >= 0.6 ? 1 : 2; break;
+      case 'assetTurnover': lv = v >= 0.6 ? 0 : v >= 0.35 ? 1 : 2; break;
+      case 'debtRatio': lv = v <= 0.6 ? 0 : v <= 0.9 ? 1 : 2; break;
+      case 'margin': lv = v >= 0.03 ? 0 : v >= -0.05 ? 1 : 2; break;
+      case 'roe': lv = v >= 0.05 ? 0 : v >= -0.05 ? 1 : 2; break;
+      case 'mvb': lv = v >= 1 ? 0 : v >= 0.7 ? 1 : 2; break;
+      case 'wageRev': lv = v <= 0.6 ? 0 : v <= 0.7 ? 1 : 2; break;
+    }
+    return { word: ['Healthy', 'Watch', 'Danger'][lv], level: lv };
+  }
+  function fmtRatio(key, v) {
+    if (v === 'na') return 'Not available (shares not traded)';
+    if (v === 'nm') return 'Not meaningful (equity ≤ 0)';
+    if (PCT[key]) return (v * 100).toFixed(1) + '%';
+    return v.toFixed(2);
+  }
+
+  // Students calculate every ratio at every step (no rotation).
+  var ALL_RATIOS = RATIO_INFO.map(function (r) { return r.key; });
+  var SCOUT_RATIOS = ALL_RATIOS;
+  function ratiosForSeason() { return ALL_RATIOS.slice(); }
+
+  // Check a student's answer. answer: {nm: bool, text: string}
+  function checkRatio(key, truth, answer) {
+    if (truth === 'nm' || truth === 'na') return !!answer.nm;
+    if (answer.nm) return false;
+    var t = String(answer.text || '').replace(/[,\s$£€]/g, '').replace(/[x×]$/i, '');
+    var isPct = /%$/.test(t);
+    t = t.replace(/%$/, '');
+    if (t === '' || !/^[-−+]?\d*\.?\d+$/.test(t)) return false;
+    var v = parseFloat(t.replace('−', '-'));
+    var cands = isPct ? [v / 100] : (PCT[key] ? [v, v / 100] : [v, v / 100]);
+    return cands.some(function (c) { return Math.abs(c - truth) <= Math.max(0.006, Math.abs(truth) * 0.02); });
+  }
+
+  function capFor(p, season) { return p.cap0 ? p.cap0 * Math.pow(1.07, season + 1) : null; }
+
+  function creditAvail(p, st, debt, cash, ebitda) {
+    var cov = Math.max(0, Math.min(p.covenant * Math.max(ebitda, 0) - (debt - cash), 0.4 * st.rev0));
+    var fac = Math.max(0, p.facility - st.facilityUsed);
+    return { total: cov + fac, cov: cov, fac: fac };
+  }
+
+  /* ---------- decisions ---------- */
+  var DEC_KEYS = ['pay', 'buy', 'sell', 'debt', 'price', 'capex', 'academy', 'owner'];
+  var DEFAULT_DEC = { pay: 0, buy: 0, sell: 0, debt: 0, price: 0, capex: 0, academy: 0, owner: 0 };
+
+  function bounds(p, st, sport) {
+    var nfl = sport === 'nfl';
+    var cr = creditAvail(p, st, st.debt, st.cash, st.last.ebitda);
+    var b = {
+      pay: { min: -20, max: 25 },
+      buy: { min: 0, max: nfl ? 0 : p.buyMax },
+      sell: { min: 0, max: nfl ? 0 : 3 },
+      debt: { min: -Math.floor(Math.max(0, Math.min(st.debt, st.cash))), max: Math.floor(cr.total) },
+      price: { min: -20, max: 30 },
+      capex: { min: -Math.floor(0.4 * st.ppe), max: p.capexMax },
+      academy: { min: 0, max: p.academyMax },
+      owner: { min: -p.distMax, max: Math.min(p.ownerSeason[st.season] || 0, Math.max(0, p.ownerTotal - st.ownerIn)) }
+    };
+    if (nfl) { var cap = capFor(p, st.season); b.capInfo = { cap: cap, floor: 0.89 * cap }; }
+    return b;
+  }
+
+  function clampDec(d, b) {
+    var out = {}, bad = [];
+    DEC_KEYS.forEach(function (k) {
+      var v = Number(d[k]);
+      if (!isFinite(v)) { v = 0; bad.push(k); }
+      if (k === 'sell') v = Math.round(v);
+      var c = clamp(v, b[k].min, b[k].max);
+      if (Math.abs(c - v) > 1e-9) bad.push(k);
+      out[k] = c;
+    });
+    return { d: out, bad: bad };
+  }
+
+  function saleFee(p, st, i) {
+    var vf = (0.6 + st.Q / 125) * (1 + Math.min(0.5, st.academyStock / st.rev0 * 1.5));
+    return SALES[i].f * st.rev0 * p.saleMult * vf;
+  }
+  function tierName(sport, t) { return sport === 'nfl' ? 'NFL' : ['Top division', 'Second division', 'Third division'][t]; }
+  function money(x) {
+    if (x == null) return 'n/a';
+    var neg = x < 0; x = Math.abs(x);
+    return (neg ? '-' : '') + '$' + (x >= 100 ? x.toFixed(0) : x.toFixed(1)) + 'm';
+  }
+
+  /* ---------- one season ---------- */
+  function step(club, st0, decIn, rnd, opts) {
+    opts = opts || {};
+    var p = club.p, sport = club.sport, nfl = sport === 'nfl';
+    var st = JSON.parse(JSON.stringify(st0));
+    var s = st.season;
+    var b = bounds(p, st0, sport);
+    var cd = clampDec(decIn, b), d = cd.d;
+    var ev = EVENTS[rnd.ev];
+    var notes = [];
+    var noise = opts.preview ? 0 : rnd.noise;
+    var L0 = st0.last;
+
+    if (ev.rate) st.baseRate += ev.rate;
+    if (ev.tv) st.tvBoost *= 1 + ev.tv;
+    if (ev.opex) st.opexMult *= 1 + ev.opex;
+
+    // payroll and transfers
+    var W = st0.W * (1 + p.drift) * (1 + d.pay / 100);
+    var sale = SALES[d.sell], fee = 0, gain = 0, regs = st0.regs;
+    if (d.sell > 0) {
+      fee = saleFee(p, st0, d.sell);
+      var book = Math.min(regs, fee * p.bookShare);
+      regs -= book; gain = fee - book; W *= 1 - sale.w;
+    }
+    if (d.buy > 0) { regs += d.buy; W += 0.12 * d.buy; }
+    var cap = null;
+    if (nfl) {
+      cap = capFor(p, s);
+      var w0 = W; W = clamp(W, 0.89 * cap, cap);
+      if (W > w0 + 0.05) notes.push('Payroll raised to the league salary floor.');
+      if (W < w0 - 0.05) notes.push('Payroll held at the salary cap.');
+    }
+    st.W = W;
+
+    // squad strength and result
+    var Wl = nfl ? 0.95 * cap : p.Wleague[st.tier];
+    var Qt = 50 + p.qk * Math.log(W / Wl);
+    var Q = clamp(0.5 * st0.Q + 0.5 * Qt - p.age + 60 * d.buy / st.rev0 * p.buyEff - sale.q + st0.academyPending, 5, 95);
+    st.academyPending = p.academyEff * 60 * d.academy / st.rev0;
+    st.academyStock = st0.academyStock * 0.7 + d.academy;
+    var perf = clamp(Q + noise * 9 + (ev.perf || 0), 0, 100);
+    st.Q = Q;
+
+    var prize = 0, outcome, promoted = false, relegated = false, maxTier = p.tierMult.length - 1;
+    if (nfl) {
+      if (perf >= 82) { outcome = 'Deep playoff run'; prize = p.prize; }
+      else if (perf >= 65) { outcome = 'Made the playoffs'; prize = 0.5 * p.prize; }
+      else if (perf >= 40) { outcome = 'Missed the playoffs'; }
+      else { outcome = 'Near the bottom of the league'; }
+    } else if (st.tier === 0) {
+      if (perf >= 80) { outcome = 'Top-four finish: European prize money'; prize = p.prize; }
+      else if (perf >= 65) { outcome = 'Upper-table finish'; prize = 0.4 * p.prize; }
+      else if (perf >= 40) { outcome = 'Mid-table finish'; }
+      else if (perf >= 28) { outcome = 'Narrowly avoided relegation'; }
+      else { outcome = 'Relegated'; relegated = true; }
+    } else {
+      if (perf >= 78) { outcome = 'Promoted!'; promoted = true; }
+      else if (perf >= 60) { outcome = 'Play-off contender, but no promotion'; }
+      else if (perf >= 28 || st.tier === maxTier) { outcome = 'Mid-table finish'; }
+      else { outcome = 'Relegated'; relegated = true; }
+    }
+
+    // revenue
+    st.price = st0.price * (1 + d.price / 100);
+    var Spre = clamp(st0.S - 0.4 * Math.max(0, d.price) + 0.3 * Math.max(0, -d.price) - sale.s, 0, 100);
+    var tierF = p.tierFill[st.tier] / p.tierFill[p.tier];
+    var demand = p.D0 * Math.pow(st.price, -p.elast) * (1 + 0.006 * (Spre - 50)) * (1 + 0.004 * (perf - 50)) * tierF;
+    var fill = Math.min(1, demand);
+    var base0 = Math.min(1, p.D0 * (1 + 0.006 * (p.S0 - 50)));
+    var matchday = st.M0 * (fill / base0) * st.price * Math.pow(1.02, s + 1) * (1 + (ev.cup || 0));
+    var tm = p.tierMult[st.tier];
+    if (st0.para > 0) tm = Math.max(tm, p.parachute * (st0.para === 2 ? 1 : 0.8));
+    var broadcast = st.Btop * tm * Math.pow(1 + p.gB, s + 1) * st.tvBoost * (1 + 0.004 * (perf - 50)) + prize + (ev.cup ? ev.cup * st.rev0 : 0);
+    var tierC = p.tierComm[st.tier] / p.tierComm[p.tier];
+    var commercial = st.C0 * Math.pow(1 + p.gC, s + 1) * (1 + 0.003 * (perf - 50)) * (1 + 0.004 * (Spre - 50)) * tierC * (1 + (ev.spons || 0)) + st0.facRev;
+    var revenue = broadcast + matchday + commercial;
+
+    // costs
+    var assetSale = Math.max(0, -d.capex), invest = Math.max(0, d.capex);
+    st.rent = st0.rent + 0.08 * assetSale;
+    var opexTier = 0.5 + 0.5 * p.tierComm[st.tier] / p.tierComm[p.tier];
+    var opex = st.O0 * opexTier * Math.pow(1.03, s + 1) * st.opexMult + d.academy + st.rent;
+    var ebitda = revenue - W - opex;
+    var maint = 0.02 * st0.ppe;
+    var depRate = (club.base.dep / club.base.ppe) || 0.03;
+    var dep = st0.ppe * depRate;
+    var amort = regs * p.amortRate;
+    st.regs = regs - amort;
+    st.ppe = st0.ppe + d.capex + maint - dep;
+    st.facRev = st0.facRev + invest * p.roi;
+
+    // financing
+    var lev = L0.ebitda <= 0 ? 99 : (st0.debt - st0.cash) / L0.ebitda;
+    var spread = L0.ebitda <= 0 ? 0.025 : clamp(0.006 * (lev - 3), 0, 0.03);
+    var rate = st.baseRate + spread;
+    var cr = creditAvail(p, st0, st0.debt, st0.cash, L0.ebitda);
+    if (d.debt > 0) st.facilityUsed = st0.facilityUsed + Math.max(0, d.debt - cr.cov);
+    var debtMid = st0.debt + d.debt;
+    var interest = rate * Math.max(0, debtMid);
+    var sched = Math.min(Math.max(0, debtMid), p.sched * st0.debt);
+    var otherIncome = p.cashYield * Math.max(0, st0.cash);
+    var netIncome = ebitda + gain - amort - dep - interest + otherIncome;
+
+    // working capital
+    var recv = st.recvR * revenue, inv = st.invR * revenue, curOther = st.curR * (W + opex);
+    var dWC = (recv - L0.recv) + (inv - L0.inv) - (curOther - L0.curOther);
+
+    var cash = st0.cash + ebitda - interest + otherIncome - dWC + fee - d.buy - d.capex - maint + d.debt - sched + d.owner;
+    var debt = debtMid - sched;
+    st.netOwner = st0.netOwner + d.owner;
+    if (d.owner > 0) st.ownerIn = st0.ownerIn + d.owner;
+
+    var emergency = 0;
+    if (cash < 0) {
+      var cr2 = creditAvail(p, st, debt, 0, ebitda);
+      if (cr2.total >= -cash) {
+        emergency = -cash; debt += emergency; cash = 0; st.baseRate += 0.01;
+        st.facilityUsed += Math.max(0, emergency - cr2.cov);
+        notes.push('Cash ran out. Lenders provided an emergency loan of ' + money(emergency) + ' at a penalty rate (+1 point on all future borrowing).');
+      } else {
+        st.admin = true;
+        notes.push('Cash ran out and lenders refused further credit (shortfall ' + money(-cash) + '). The club has entered administration.');
+      }
+    }
+    st.cash = cash; st.debt = debt;
+
+    var S = Spre + 0.15 * (perf - 50) + (promoted ? 10 : 0) - (relegated ? 15 : 0) - (st.admin ? 20 : 0);
+    st.S = clamp(S, 0, 100);
+    st.para = Math.max(0, st0.para - 1);
+    if (relegated) {
+      st.tier = Math.min(maxTier, st.tier + 1); st.para = st0.tier === 0 ? 2 : 0; st.Q = clamp(st.Q + 18, 5, 95); st.W = st.W * p.relClause;
+      notes.push('Relegation: broadcast revenue will fall next season' + (st.para ? ' (partly cushioned by two years of parachute payments)' : '') + '. Relegation clauses cut wages by ' + Math.round((1 - p.relClause) * 100) + '%.');
+    }
+    if (promoted) { st.tier = Math.max(0, st.tier - 1); st.Q = clamp(st.Q - 18, 5, 95); notes.push('Promotion: much larger broadcast revenue next season, but a tougher league.'); }
+
+    var stDebt = debt * st.stShare, ltDebt = debt - stDebt;
+    var L = {
+      season: s + 1, label: 'Season ' + (s + 1), broadcast: broadcast, matchday: matchday, commercial: commercial, wages: W, opex: opex,
+      ebitda: ebitda, saleGain: gain, amort: amort, playerNet: gain - amort, dep: dep, interest: interest, other: otherIncome - interest, rate: rate,
+      netIncome: netIncome, perf: perf, outcome: outcome, fill: fill,
+      cash: cash, recv: recv, inv: inv, ppe: st.ppe, regs: st.regs, otherNC: st.otherNC, curOther: curOther, stDebt: stDebt, ltDebt: ltDebt, otherNCL: st.otherNCL,
+      taPrev: L0.ta, fee: fee, buy: d.buy, capex: d.capex, maint: maint, borrow: d.debt, sched: sched, owner: d.owner, dWC: dWC, otherIncome: otherIncome,
+      emergency: emergency, admin: st.admin, promoted: promoted, relegated: relegated, event: ev.id, cap: cap, notes: notes, assetSale: assetSale, rent: st.rent
+    };
+    finish(L);
+    L.ebit = L.ebitda + L.playerNet - L.dep;
+    L.mv = st.listed ? Math.max(0, st.k * L.revenue - (L.debt - L.cash)) : null;
+    L.ratios = ratios(L);
+    st.last = L;
+    st.history = st0.history.concat([L]);
+    st.season = s + 1;
+    return { state: st, dec: d, bad: cd.bad, L: L };
+  }
+
+  /* ---------- whole game, benchmark and score ---------- */
+  function clubFor(name, code, k) {
+    var g = setup(name, code);
+    var c = g.clubs[k];
+    return { seed: g.seed, club: c, data: clubById(c.arch), rnd: randoms(g.seed, k) };
+  }
+
+  function run(club, rnd, decs) {
+    var st = initState(club), states = [st], bad = [];
+    for (var s = 0; s < SEASONS; s++) {
+      if (st.admin || !decs[s]) break;
+      var r = step(club, st, decs[s], rnd[s]);
+      if (r.bad.length) bad.push({ season: s + 1, keys: r.bad });
+      st = r.state; states.push(st);
+    }
+    return { final: st, states: states, bad: bad };
+  }
+
+  function healthIndex(st) {
+    var L = st.last, r = L.ratios;
+    var solv = st.admin ? 0 : 17.5 * clamp((1.2 - r.debtRatio) / 0.7, 0, 1) + 17.5 * clamp((r.current - 0.3) / 0.9, 0, 1);
+    var V = Math.max(0, st.k * L.revenue - (L.debt - L.cash));
+    var dVal = V - st.value0 - st.netOwner;
+    var value = st.admin ? 0 : 30 * clamp((dVal / st.value0 + 0.3) / 0.9, 0, 1);
+    var sust = 20 * clamp((0.9 - r.wageRev) / 0.35, 0, 1);
+    var perfAvg = st.history.length ? st.history.reduce(function (a, h) { return a + h.perf; }, 0) / st.history.length : 50;
+    var field = 7.5 * perfAvg / 100 + 7.5 * st.S / 100;
+    return { solv: solv, value: value, sust: sust, field: field, total: solv + value + sust + field };
+  }
+
+  function wordCount(t) { var m = String(t || '').trim().match(/\S+/g); return m ? m.length : 0; }
+
+  // ratioLog: array of [stepIndex, key, attempt1Correct(0/1), attempt2Correct(0/1/-1)]
+  function ratioPoints(log) {
+    if (!log || !log.length) return { pts: 0, n: 0, first: 0 };
+    var pts = 0, first = 0;
+    log.forEach(function (r) { if (r[2] === 1) { pts += 1; first++; } else if (r[3] === 1) pts += 0.5; });
+    return { pts: pts, n: log.length, first: first };
+  }
+
+  function score(club, rnd, decs, texts, ratioLog) {
+    var me = run(club, rnd, decs);
+    var passiveDecs = []; for (var i = 0; i < SEASONS; i++) passiveDecs.push(DEFAULT_DEC);
+    var pas = run(club, rnd, passiveDecs);
+    var hMe = healthIndex(me.final), hPas = healthIndex(pas.final);
+    var played = me.final.history.length;
+    var good = 0;
+    for (var s = 0; s < played; s++) if (wordCount(texts && texts[s]) >= MIN_WORDS) good++;
+    var reflect = played ? 15 * good / played : 0;
+    var rp = ratioPoints(ratioLog);
+    var calc = rp.n ? 15 * rp.pts / rp.n : 0;
+    var mgmt = clamp(40 + (hMe.total - hPas.total), 0, 70);
+    return { total: Math.round(mgmt + reflect + calc), mgmt: Math.round(mgmt), reflect: Math.round(reflect), calc: Math.round(calc), ratio: rp,
+      me: me, passive: pas, hMe: hMe, hPas: hPas, finished: me.final.admin || played === SEASONS };
+  }
+
+  /* ---------- receipts ---------- */
+  function b64encode(str) { var bytes = new TextEncoder().encode(str), bin = ''; for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function b64decode(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var bin = atob(s), bytes = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return new TextDecoder().decode(bytes); }
+  function makeReceipt(payload) { var json = JSON.stringify(payload); return 'R3.' + b64encode(json) + '.' + hashHex(json + '|' + SALT); }
+  function parseReceipt(code) {
+    var c = String(code || '').replace(/\s+/g, '');
+    var m = c.match(/^R3\.([A-Za-z0-9_-]+)\.([0-9a-f]+)$/);
+    if (!m) return { error: 'Not a valid receipt code (wrong format or incomplete copy).' };
+    var json, payload;
+    try { json = b64decode(m[1]); } catch (e) { return { error: 'Receipt could not be decoded (characters changed or missing).' }; }
+    try { payload = JSON.parse(json); } catch (e) { return { error: 'Receipt content is corrupted.' }; }
+    return { payload: payload, checksumOk: hashHex(json + '|' + SALT) === m[2] };
+  }
+  function findReceipts(text) { return (String(text || '').replace(/\s+/g, '').match(/R3\.[A-Za-z0-9_-]+\.[0-9a-f]{14}/g)) || []; }
+
+  // statement for scouting/season ratio tasks: which L to use at a step
+  function truthFor(L, key) { return L.ratios[key]; }
+
+  return {
+    VERSION: VERSION, SEASONS: SEASONS, MIN_WORDS: MIN_WORDS, CLUBS: CLUBS, EVENTS: EVENTS, SALES: SALES, RATIO_INFO: RATIO_INFO, SCOUT_RATIOS: SCOUT_RATIOS, ALL_RATIOS: ALL_RATIOS,
+    DEC_KEYS: DEC_KEYS, DEFAULT_DEC: DEFAULT_DEC, PCT: PCT,
+    seedFrom: seedFrom, parseCode: parseCode, normName: normName, setup: setup, clubById: clubById, randoms: randoms, clubFor: clubFor,
+    baseState: baseState, initState: initState, bounds: bounds, step: step, run: run, score: score, healthIndex: healthIndex,
+    ratioStatus: ratioStatus, fmtRatio: fmtRatio, ratioInfo: ratioInfo, ratiosForSeason: ratiosForSeason, checkRatio: checkRatio, truthFor: truthFor, ratioPoints: ratioPoints,
+    money: money, wordCount: wordCount, creditAvail: creditAvail, capFor: capFor, saleFee: saleFee, tierName: tierName,
+    makeReceipt: makeReceipt, parseReceipt: parseReceipt, findReceipts: findReceipts, hashHex: hashHex
+  };
+})();
+/*ENGINE-END*/
+
+
+(function () {
+  'use strict';
+  var E = ENGINE;
+  var $main = document.getElementById('main');
+  var $status = document.getElementById('sr-status');
+  var LS_PREFIX = 'spm5506-clubowner3-';
+  var G = null;
+  var timer = { segStart: null };
+  var LETTERS = 'ABC';
+
+  /* ---------- helpers ---------- */
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var money = E.money;
+  function lc(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
+  function announce(msg) { $status.textContent = ''; setTimeout(function () { $status.textContent = msg; }, 50); }
+  function lsGet(k) { try { var v = window.localStorage.getItem(LS_PREFIX + k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+  function lsSet(k, v) { try { window.localStorage.setItem(LS_PREFIX + k, JSON.stringify(v)); } catch (e) { /* storage blocked: game still works */ } }
+  function fixScroll(root) {
+    root.querySelectorAll('.table-wrap').forEach(function (w) {
+      if (w.scrollWidth > w.clientWidth + 1) {
+        var cap = w.querySelector('caption');
+        w.setAttribute('tabindex', '0'); w.setAttribute('role', 'region');
+        w.setAttribute('aria-label', (cap ? cap.textContent : 'Table') + ' (scrollable)');
+      } else { w.removeAttribute('tabindex'); w.removeAttribute('role'); w.removeAttribute('aria-label'); }
+    });
+  }
+  window.addEventListener('resize', function () { fixScroll($main); });
+  function setView(html, focusId) {
+    $main.innerHTML = html;
+    fixScroll($main);
+    $main.querySelectorAll('details').forEach(function (d) { d.addEventListener('toggle', function () { fixScroll(d); }); });
+    var f = document.getElementById(focusId || 'view-title');
+    if (f) { f.setAttribute('tabindex', '-1'); f.focus(); }
+    window.scrollTo(0, 0);
+  }
+  function badge(st) { var icon = ['✓', '!', '✕'][st.level]; return '<span class="badge b' + st.level + '"><span aria-hidden="true">' + icon + ' </span>' + esc(st.word) + '</span>'; }
+  function arrow(cur, prev) {
+    if (prev == null || !isFinite(prev) || !isFinite(cur)) return '';
+    var d = cur - prev; if (Math.abs(d) < 0.05) return 'no change';
+    return (d > 0 ? 'up ' : 'down ') + money(Math.abs(d));
+  }
+  function decObjs(arr) { return arr.map(function (a) { var o = {}; E.DEC_KEYS.forEach(function (k, i) { o[k] = a[i]; }); return o; }); }
+
+  /* ---------- game record ---------- */
+  function ctx() {
+    var c = E.clubFor(G.name, G.code, G.k);
+    return { data: c.data, club: c.club, rnd: c.rnd };
+  }
+  function simNow() { var c = ctx(); var r = E.run(c.data, c.rnd, decObjs(G.decs)); c.st = r.final; c.states = r.states; return c; }
+  function save() { if (G) lsSet('game-' + G.seed, G); }
+  function ratioLog() {
+    var out = [];
+    Object.keys(G.rs || {}).forEach(function (stepId) {
+      var s = G.rs[stepId];
+      Object.keys(s).forEach(function (key) { var r = s[key]; if (r.done) out.push([stepId, key, r.a1, r.a2, r.ans1 || '', r.ans2 || '']); });
+    });
+    return out;
+  }
+
+  /* ---------- time logging ---------- */
+  function timerStart() { if (G && G.draft && document.visibilityState === 'visible') timer.segStart = Date.now(); }
+  function timerPause() { if (G && G.draft && timer.segStart) { G.draft.activeMs += Date.now() - timer.segStart; timer.segStart = null; save(); } }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') timerPause(); else timerStart(); });
+  window.addEventListener('pagehide', timerPause);
+  setInterval(function () { if (G && G.draft && timer.segStart) { timerPause(); timerStart(); } }, 15000);
+
+  /* ---------- statements ---------- */
+  function lbl(data, key, dflt) { return (data.labels && data.labels[key]) || dflt; }
+  function incomeTable(data, L, prev, caption) {
+    function row(label, v, pv, cls) {
+      return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><th scope="row">' + label + '</th>' + (prev ? '<td class="num">' + money(pv) + '</td>' : '') + '<td class="num">' + money(v) + '</td></tr>';
+    }
+    var P = prev || {};
+    var head = '<thead><tr><th scope="col">Line</th>' + (prev ? '<th scope="col" class="num">' + esc(prev.label) + '</th>' : '') + '<th scope="col" class="num">' + esc(L.label) + '</th></tr></thead>';
+    return '<div class="table-wrap"><table><caption>' + esc(caption || 'Income statement') + '</caption>' + head + '<tbody>' +
+      row('Broadcast and prize money', L.broadcast, P.broadcast) + row('Matchday (tickets, hospitality)', L.matchday, P.matchday) + row('Commercial (sponsors, merchandise, other)', L.commercial, P.commercial) +
+      row('Revenue', L.revenue, P.revenue, 'total') +
+      row(esc(lbl(data, 'wages', 'Wages')), -L.wages, P.wages != null ? -P.wages : null) +
+      row('Other operating costs', -L.opex, P.opex != null ? -P.opex : null) +
+      row('Operating result before player trading and depreciation (EBITDA)', L.ebitda, P.ebitda, 'total') +
+      row('Profit on player sales', L.saleGain, P.saleGain) +
+      row('Amortisation of player contracts', -L.amort, P.amort != null ? -P.amort : null) +
+      row('Depreciation', -L.dep, P.dep != null ? -P.dep : null) +
+      row(esc(L.real ? lbl(data, 'other', 'Finance costs, tax and other items') : 'Interest and investment income'), L.other, P.other) +
+      row('Net income', L.netIncome, P.netIncome, 'total') + '</tbody></table></div>';
+  }
+  function balanceTable(data, L, prev, caption) {
+    var P = prev || {};
+    function row(label, v, pv, cls) { return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><th scope="row">' + label + '</th>' + (prev ? '<td class="num">' + money(pv) + '</td>' : '') + '<td class="num">' + money(v) + '</td></tr>'; }
+    function sub(label) { return '<tr><th scope="rowgroup" colspan="' + (prev ? 3 : 2) + '" class="sub">' + label + '</th></tr>'; }
+    return '<div class="table-wrap"><table><caption>' + esc(caption || 'Balance sheet (end of season)') + '</caption><thead><tr><th scope="col">Line</th>' + (prev ? '<th scope="col" class="num">' + esc(prev.label) + '</th>' : '') + '<th scope="col" class="num">' + esc(L.label) + '</th></tr></thead><tbody>' +
+      sub('Current assets') +
+      row(esc(lbl(data, 'cash', 'Cash')), L.cash, P.cash) + row('Receivables and other current assets', L.recv, P.recv) + row('Inventory', L.inv, P.inv) +
+      row('Total current assets', L.ca, P.ca, 'total') +
+      sub('Non-current assets') +
+      row('Stadium, facilities and equipment', L.ppe, P.ppe) + row(esc(lbl(data, 'regs', 'Player contracts (book value)')), L.regs, P.regs) + row('Other non-current assets', L.otherNC, P.otherNC) +
+      row('Total assets', L.ta, P.ta, 'total') +
+      row('Memo: total assets at the previous year-end', L.taPrev, P.taPrev) +
+      sub('Current liabilities') +
+      row('Payables and other current liabilities', L.curOther, P.curOther) + row('Debt due within one year', L.stDebt, P.stDebt) +
+      row('Total current liabilities', L.cl, P.cl, 'total') +
+      sub('Non-current liabilities') +
+      row('Long-term debt', L.ltDebt, P.ltDebt) + row('Other non-current liabilities', L.otherNCL, P.otherNCL) +
+      row('Total liabilities', L.tl, P.tl, 'total') +
+      row('Total equity (assets − liabilities)', L.equity, P.equity, 'total') +
+      '</tbody></table></div>';
+  }
+  function cashTable(L, startCash) {
+    var rows = [
+      ['Opening cash', startCash], ['EBITDA (operating cash before interest)', L.ebitda], ['Interest paid and investment income', L.other],
+      ['Change in working capital (receivables, inventory, payables)', -L.dWC], ['Player sales received', L.fee], ['Transfer fees paid', -L.buy],
+      ['Facilities investment (negative = property sold)', -L.capex], ['Stadium maintenance', -L.maint], ['New borrowing (+) or voluntary repayment (−)', L.borrow],
+      ['Scheduled debt repayment', -L.sched], ['Owner funding (+) or dividends (−)', L.owner], ['Emergency loan', L.emergency]
+    ];
+    return '<div class="table-wrap"><table><caption>Cash flow, ' + esc(L.label) + '</caption><thead><tr><th scope="col">Item</th><th scope="col" class="num">Amount</th></tr></thead><tbody>' +
+      rows.filter(function (r, i) { return i < 3 || Math.abs(r[1] || 0) > 0.05; }).map(function (r) { return '<tr><th scope="row">' + r[0] + '</th><td class="num">' + money(r[1] || 0) + '</td></tr>'; }).join('') +
+      '<tr class="total"><th scope="row">Closing cash</th><td class="num">' + money(L.cash) + '</td></tr></tbody></table></div>';
+  }
+  function ratioGuide() {
+    return '<details><summary>Ratio guide: formulas used in SPM 5506</summary><div class="table-wrap"><table><caption>Ratios used in this game</caption><thead><tr><th scope="col">Group</th><th scope="col">Ratio</th><th scope="col">Formula</th><th scope="col">Why it matters</th></tr></thead><tbody>' +
+      E.RATIO_INFO.map(function (r) { return '<tr><td>' + esc(r.group) + '</td><th scope="row">' + esc(r.name) + '</th><td>' + esc(r.formula) + '</td><td>' + esc(r.why) + '</td></tr>'; }).join('') +
+      '</tbody></table></div><p class="hint">Revenue means operating revenue, excluding profit on player sales. Costs such as wages appear on the income statement with a minus sign because they are deducted; use the amount without the minus sign. Market value and inventory turnover ratios are not used: many clubs have no traded shares, and clubs hold only small merchandise inventories and few report the cost of goods sold. Status bands (Healthy, Watch, Danger) are rules of thumb used in this game.</p></details>';
+  }
+  function worked(key, L) {
+    var m = money;
+    switch (key) {
+      case 'current': return 'Current assets ' + m(L.ca) + ' ÷ Current liabilities ' + m(L.cl);
+      case 'quick': return '(Current assets ' + m(L.ca) + ' − Inventory ' + m(L.inv) + ') ÷ Current liabilities ' + m(L.cl);
+      case 'assetTurnover': return 'Revenue ' + m(L.revenue) + ' ÷ Average total assets ' + m(L.taAvg) + ' (= (' + m(L.ta) + ' + ' + m(L.taPrev) + ') ÷ 2)';
+      case 'debtRatio': return 'Total liabilities ' + m(L.tl) + ' ÷ Total assets ' + m(L.ta);
+      case 'margin': return 'Net income ' + m(L.netIncome) + ' ÷ Revenue ' + m(L.revenue);
+      case 'roe': return L.equity > 0 ? 'Net income ' + m(L.netIncome) + ' ÷ Total equity ' + m(L.equity) : 'Total equity is ' + m(L.equity) + ', so return on equity is not meaningful';
+      case 'mvb': return L.mv == null ? 'The shares are not traded, so there is no market value' : (L.equity > 0 ? 'Market value ' + m(L.mv) + ' ÷ Total equity ' + m(L.equity) : 'Total equity is ' + m(L.equity) + ', so the ratio is not meaningful');
+      case 'wageRev': return 'Wages ' + m(L.wages) + ' ÷ Revenue ' + m(L.revenue);
+    }
+  }
+
+  /* ---------- ratio calculation task ---------- */
+  function ratioTaskHtml(stepId, keys, L) {
+    var rs = (G.rs[stepId] = G.rs[stepId] || {});
+    return '<p class="hint" id="fmt-' + stepId + '">Enter each answer as a decimal (0.85) or a percentage (85%), rounded to two decimal places (or one for percentages). Tick "Not meaningful" if the ratio cannot be interpreted, for example return on equity when equity is negative.</p><div class="ratio-task" id="rt-' + stepId + '">' + keys.map(function (key) {
+      var info = E.ratioInfo(key), r = rs[key] || (rs[key] = { a1: -1, a2: -1, done: false });
+      var id = 'r-' + stepId + '-' + key;
+      return '<fieldset class="ratio-item" id="fs-' + id + '"><legend>' + esc(info.name) + '</legend>' +
+        '<div class="field"><label for="' + id + '">Your answer</label>' +
+        '<input type="text" inputmode="decimal" autocomplete="off" id="' + id + '" aria-describedby="fmt-' + stepId + ' ' + id + '-fb"' + (r.done ? ' disabled value="' + esc(r.ans2 || r.ans1) + '"' : '') + '></div>' +
+        '<div class="radio"><input type="checkbox" id="' + id + '-nm"' + (r.done ? ' disabled' : '') + '><label for="' + id + '-nm">Not meaningful (for example, equity is zero or negative)</label></div>' +
+        '<div class="feedback" id="' + id + '-fb" aria-live="polite">' + (r.done ? feedbackHtml(key, L, r) : '') + '</div></fieldset>';
+    }).join('') + '<div class="actions"><button type="button" id="btn-check-' + stepId + '"' + (keys.every(function (k) { return rs[k].done; }) ? ' disabled' : '') + '>' + checkLabel(rs, keys) + '</button><span class="hint" id="chk-msg-' + stepId + '">' + checkHint(rs, keys) + '</span></div></div>';
+  }
+  function checkLabel(rs, keys) {
+    var retry = keys.some(function (k) { return rs[k] && rs[k].a1 === 0 && !rs[k].done; });
+    return retry ? 'Check again (second and last try)' : 'Check my answers';
+  }
+  function checkHint(rs, keys) {
+    var left = keys.filter(function (k) { return !(rs[k] && rs[k].done); }).length;
+    if (!left) return 'All ratios done.';
+    var retry = keys.filter(function (k) { return rs[k] && rs[k].a1 === 0 && !rs[k].done; }).length;
+    return retry ? retry + ' answer' + (retry > 1 ? 's need' : ' needs') + ' a second try. Change ' + (retry > 1 ? 'them' : 'it') + ' if you like, then click Check again.' : 'Your answers are recorded only when you click Check my answers.';
+  }
+  function feedbackHtml(key, L, r) {
+    var truth = L.ratios[key], st = E.ratioStatus(key, truth);
+    var correct = r.a1 === 1 || r.a2 === 1;
+    return '<p class="' + (correct ? 'ok-text' : 'bad-text') + '"><strong>' + (correct ? (r.a1 === 1 ? 'Correct.' : 'Correct on the second try.') : 'Not correct.') + '</strong> ' +
+      esc(worked(key, L)) + ' = <strong>' + esc(E.fmtRatio(key, truth)) + '</strong> ' + badge(st) + '</p>';
+  }
+  function wireRatioTask(stepId, keys, L, onDone) {
+    var btn = document.getElementById('btn-check-' + stepId);
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var rs = G.rs[stepId], msgs = [], allDone = true;
+      keys.forEach(function (key) {
+        var r = rs[key]; if (r.done) return;
+        var id = 'r-' + stepId + '-' + key, inp = document.getElementById(id), nm = document.getElementById(id + '-nm'), fb = document.getElementById(id + '-fb');
+        var ans = { text: inp.value, nm: nm.checked };
+        if (!ans.nm && inp.value.trim() === '') { fb.innerHTML = '<p class="bad-text">Enter an answer or tick "Not meaningful".</p>'; allDone = false; msgs.push(E.ratioInfo(key).name + ': no answer yet'); return; }
+        var ok = E.checkRatio(key, L.ratios[key], ans) ? 1 : 0;
+        var txt = ans.nm ? 'NM' : inp.value.trim().slice(0, 20);
+        if (r.a1 === -1) {
+          r.a1 = ok; r.ans1 = txt;
+          if (ok) { r.done = true; } else { fb.innerHTML = '<p class="bad-text"><strong>Not quite.</strong> Check the formula and the statement lines, then try once more.</p>'; allDone = false; msgs.push(E.ratioInfo(key).name + ': try again'); return; }
+        } else { r.a2 = ok; r.ans2 = txt; r.done = true; }
+        inp.disabled = true; nm.disabled = true;
+        fb.innerHTML = feedbackHtml(key, L, r);
+        msgs.push(E.ratioInfo(key).name + ': ' + (ok ? 'correct' : 'answer shown'));
+      });
+      save();
+      announce(msgs.join('. ') + '.');
+      btn.textContent = checkLabel(rs, keys);
+      document.getElementById('chk-msg-' + stepId).textContent = checkHint(rs, keys);
+      if (keys.every(function (k) { return rs[k].done; })) { btn.disabled = true; if (onDone) onDone(); }
+    });
+  }
+
+  /* ---------- START ---------- */
+  function renderStart(msg) {
+    timer.segStart = null;
+    setView(
+      '<h1 id="view-title">Club Owner: buy a pro sports club and keep it alive for five seasons</h1>' +
+      '<p class="lead">You are an investor buying a professional sports club. You will read real financial statements from three anonymised clubs (one healthy, one stretched, one distressed), calculate key ratios, choose one club and run it for five seasons.</p>' +
+      '<div class="callout"><h2 style="margin-top:0">How this activity works</h2><ul>' +
+      '<li>The starting statements come from real clubs’ published accounts, converted to US dollars. Later seasons are simulated from your decisions.</li>' +
+      '<li>At each step you calculate ratios from the statements yourself. You get two tries; then the answer and the calculation are shown.</li>' +
+      '<li>Each season you make decisions, type a short justification in your own words (at least ' + E.MIN_WORDS + ' words), then see the new statements.</li>' +
+      '<li>Your score compares your results with what would have happened if you had changed nothing, plus your ratio accuracy and justifications. Choosing a troubled club is not a penalty.</li>' +
+      '<li>At the end you get a <strong>receipt code</strong> to paste into the Canvas assignment. There is no time limit, and you can resume later in the same browser.</li></ul>' +
+      '<p>Have a calculator or spreadsheet ready.</p></div>' +
+      '<div class="callout warn"><h2 style="margin-top:0">Academic integrity and AI</h2>' +
+      '<p>Your game is generated from your name and the class code, so it is unique to you and your instructor can replay it exactly. You may use AI tools to understand concepts. Calculate the ratios yourself, and type your justifications yourself: pasting is turned off in those boxes, and typing activity and time are recorded in your receipt.</p></div>' +
+      (msg ? '<div class="callout bad" role="alert"><p>' + msg + '</p></div>' : '') +
+      '<form id="start-form" novalidate>' +
+      '<div class="field"><label for="f-name">Your full name (as it appears in Canvas)</label><span class="hint" id="f-name-hint">Use the same spelling every time; it determines your game.</span>' +
+      '<input type="text" id="f-name" autocomplete="name" aria-describedby="f-name-hint f-name-err" required><span class="error" id="f-name-err"></span></div>' +
+      '<div class="field"><label for="f-code">Class code</label><span class="hint" id="f-code-hint">From the Canvas assignment page.</span>' +
+      '<input type="text" id="f-code" autocomplete="off" spellcheck="false" aria-describedby="f-code-hint f-code-err" required><span class="error" id="f-code-err"></span></div>' +
+      '<div class="actions"><button type="submit">Start scouting</button></div></form><div id="resume-area"></div>'
+    );
+    document.getElementById('start-form').addEventListener('submit', onStart);
+  }
+
+  function onStart(e) {
+    e.preventDefault();
+    var name = document.getElementById('f-name').value.trim(), code = document.getElementById('f-code').value.trim(), ok = true;
+    [['f-name', name.length >= 3 && /\s/.test(name), 'Enter your full name (first and last).'], ['f-code', E.parseCode(code).code.length >= 3, 'Enter the class code from Canvas.']].forEach(function (f) {
+      var el = document.getElementById(f[0]), er = document.getElementById(f[0] + '-err');
+      if (!f[1]) { el.setAttribute('aria-invalid', 'true'); er.textContent = f[2]; ok = false; } else { el.removeAttribute('aria-invalid'); er.textContent = ''; }
+    });
+    if (!ok) { document.querySelector('[aria-invalid=true]').focus(); announce('Please fix the highlighted fields.'); return; }
+    var seed = E.seedFrom(name, code), saved = lsGet('game-' + seed);
+    if (saved && saved.v === E.VERSION) {
+      var done = saved.phase === 'debrief', area = document.getElementById('resume-area');
+      area.innerHTML = '<div class="callout" role="region" aria-labelledby="resume-h"><h2 id="resume-h" style="margin-top:0">' + (done ? 'You already finished this game' : 'You have a game in progress') + '</h2>' +
+        '<p>Started ' + esc(new Date(saved.startedAt).toLocaleString()) + ' (attempt ' + saved.attempt + ').</p>' +
+        '<div class="actions"><button type="button" id="btn-resume">' + (done ? 'View my debrief and receipt' : 'Resume my game') + '</button><button type="button" class="secondary" id="btn-new">Start a new attempt</button></div>' +
+        '<p class="hint">A new attempt is recorded in your receipt. Your instructor may grade your first attempt.</p></div>';
+      document.getElementById('btn-resume').addEventListener('click', function () { G = saved; G.name = name; G.code = code; goPhase(); });
+      document.getElementById('btn-new').addEventListener('click', function () { newGame(name, code, seed); });
+      var h = document.getElementById('resume-h'); h.setAttribute('tabindex', '-1'); h.focus();
+      return;
+    }
+    newGame(name, code, seed);
+  }
+
+  function newGame(name, code, seed) {
+    var attempts = (lsGet('attempts-' + seed) || 0) + 1;
+    lsSet('attempts-' + seed, attempts);
+    G = { v: E.VERSION, name: name, code: code, acc: E.parseCode(code).acc ? 1 : 0, seed: seed, attempt: attempts, startedAt: new Date().toISOString(),
+      phase: 'scout', k: null, guesses: [null, null, null], decs: [], texts: [], times: [], rs: {}, draft: null, scoutMs: 0 };
+    save(); goPhase();
+  }
+  function goPhase() {
+    document.getElementById('hdr-meta').textContent = G ? G.name + ' · SPM 5506' : 'SPM 5506';
+    ({ scout: renderScout, season: renderSeason, result: renderResult, debrief: renderDebrief })[G.phase]();
+  }
+
+  /* ---------- SCOUTING ---------- */
+  function renderScout() {
+    var g = E.setup(G.name, G.code);
+    G.draft = G.draft || { activeMs: 0, wallStart: Date.now(), keys: 0, paste: 0, scout: true };
+    timerStart();
+    var sections = g.clubs.map(function (club, i) {
+      var d = E.clubById(club.arch), L = E.baseState(d);
+      return '<section class="card club" aria-labelledby="club-' + i + '-h"><h2 id="club-' + i + '-h">Club ' + LETTERS[i] + ': ' + esc(club.name) + '</h2>' +
+        '<p>' + esc(d.blurb) + '</p><p><strong>Ownership:</strong> ' + esc(d.ownership) + '</p>' +
+        '<p class="hint">' + esc(d.note) + '</p>' +
+        '<div class="two-col">' + incomeTable(d, L, null, 'Income statement, ' + club.name) + balanceTable(d, L, null, 'Balance sheet, ' + club.name) + '</div>' +
+        '<h3>Calculate these ratios for ' + esc(club.name) + '</h3>' + ratioTaskHtml('c' + i, E.SCOUT_RATIOS, L) +
+        '<div class="field"><label for="guess-' + i + '">Your diagnosis of ' + esc(club.name) + '</label>' +
+        '<select id="guess-' + i + '" aria-describedby="guess-' + i + '-err"><option value="">Choose…</option><option value="healthy">Healthy</option><option value="stretched">Stretched</option><option value="distressed">Distressed</option></select>' +
+        '<span class="error" id="guess-' + i + '-err"></span></div></section>';
+    }).join('');
+    setView(
+      '<h1 id="view-title">Scouting report: three clubs for sale</h1>' +
+      '<p class="lead">Read each club’s statements, calculate the seven ratios, and diagnose the club. One is healthy, one is stretched and one is distressed. Then choose the club you will buy.</p>' +
+      ratioGuide() + '<div id="scout-errors"></div>' + sections +
+      '<form id="scout-form" novalidate><fieldset><legend>Which club will you buy?</legend><span class="hint" id="pick-hint">Any choice is fine. Your score compares your management with doing nothing at the same club.</span>' +
+      g.clubs.map(function (club, i) { return '<div class="radio"><input type="radio" name="pick" id="pick-' + i + '" value="' + i + '" aria-describedby="pick-hint"><label for="pick-' + i + '">Club ' + LETTERS[i] + ': ' + esc(club.name) + '</label></div>'; }).join('') +
+      '<span class="error" id="pick-err"></span></fieldset>' +
+      '<div class="actions"><button type="submit">Buy this club</button><button type="button" class="secondary" id="btn-back">Back to start</button></div></form>'
+    );
+    g.clubs.forEach(function (club, i) {
+      var L = E.baseState(E.clubById(club.arch));
+      wireRatioTask('c' + i, E.SCOUT_RATIOS, L, null);
+      var sel = document.getElementById('guess-' + i);
+      if (G.guesses[i]) sel.value = G.guesses[i];
+      sel.addEventListener('change', function () { G.guesses[i] = sel.value || null; save(); });
+    });
+    document.getElementById('btn-back').addEventListener('click', function () { timerPause(); renderStart(); });
+    document.getElementById('scout-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var errs = [];
+      g.clubs.forEach(function (club, i) {
+        var rs = G.rs['c' + i] || {};
+        if (!E.SCOUT_RATIOS.every(function (k) { return rs[k] && rs[k].done; })) errs.push(['btn-check-c' + i, 'Club ' + LETTERS[i] + ': ' + (E.SCOUT_RATIOS.some(function (k) { return rs[k] && rs[k].a1 === 0 && !rs[k].done; }) ? 'some answers were not correct. Click "Check again" to record your second try and see the correct answers' : 'enter all seven ratios and click "Check my answers"')]);
+        var sel = document.getElementById('guess-' + i), er = document.getElementById('guess-' + i + '-err');
+        if (!sel.value) { sel.setAttribute('aria-invalid', 'true'); er.textContent = 'Choose a diagnosis.'; errs.push(['guess-' + i, 'Diagnose Club ' + LETTERS[i]]); }
+        else { sel.removeAttribute('aria-invalid'); er.textContent = ''; }
+      });
+      var pick = document.querySelector('input[name=pick]:checked');
+      document.getElementById('pick-err').textContent = pick ? '' : 'Choose a club to buy.';
+      if (!pick) errs.push(['pick-0', 'Choose a club to buy']);
+      if (errs.length) return showErrors('scout-errors', errs);
+      timerPause();
+      G.scoutMs = G.draft.activeMs; G.draft = null; G.k = +pick.value; G.phase = 'season'; save();
+      announce('You bought ' + g.clubs[G.k].name + '.');
+      renderSeason();
+    });
+  }
+
+  function showErrors(boxId, errs) {
+    var box = document.getElementById(boxId);
+    box.innerHTML = '<div class="callout bad" role="alert" aria-labelledby="err-h"><h2 id="err-h" style="margin-top:0" tabindex="-1">There ' + (errs.length === 1 ? 'is 1 problem' : 'are ' + errs.length + ' problems') + ' to fix</h2><ul>' +
+      errs.map(function (e) { return '<li><a href="#' + e[0] + '">' + esc(e[1]) + '</a></li>'; }).join('') + '</ul></div>';
+    box.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function (ev) { ev.preventDefault(); var t = document.getElementById(a.getAttribute('href').slice(1)); if (t) t.focus(); }); });
+    document.getElementById('err-h').focus();
+  }
+
+  /* ---------- SEASON ---------- */
+  var FIELDS = [
+    { k: 'pay', label: 'Payroll change', unit: '%' }, { k: 'buy', label: 'Transfer spending (buy players)', unit: '$m' }, { k: 'sell', label: 'Player sale', select: true },
+    { k: 'debt', label: 'Borrow (+) or repay debt (−)', unit: '$m' }, { k: 'price', label: 'Ticket price change', unit: '%' },
+    { k: 'capex', label: 'Facilities investment (+) or sell property and lease it back (−)', unit: '$m' }, { k: 'academy', label: 'Academy and scouting spending', unit: '$m' },
+    { k: 'owner', label: 'Owner funding (+) or dividend to owners (−)', unit: '$m' }
+  ];
+  function rateNow(p, st) {
+    var L = st.last, lev = L.ebitda <= 0 ? 99 : (st.debt - st.cash) / L.ebitda;
+    return st.baseRate + (L.ebitda <= 0 ? 0.025 : Math.max(0, Math.min(0.03, 0.006 * (lev - 3))));
+  }
+  function fieldHint(k, c, st, b) {
+    var p = c.data.p, nfl = c.data.sport === 'nfl', L = st.last;
+    switch (k) {
+      case 'pay': return 'Wage bill last season: ' + money(L.wages) + '. ' + (nfl ? 'Salary cap this season: ' + money(b.capInfo.cap) + '; floor: ' + money(b.capInfo.floor) + '. Payroll is held between the two.' : 'Existing contracts add about ' + Math.round(p.drift * 100) + '% a year before your change. Higher wages raise squad strength.') + ' Range ' + b.pay.min + '% to +' + b.pay.max + '%.';
+      case 'buy': return nfl ? 'The NFL has no transfer fees: players arrive through free agency (payroll) and the draft (scouting spending).' : 'Paid in cash now but expensed over several years as amortisation. New players also add wages of about 12% of the fee each year. Up to ' + money(b.buy.max) + '.';
+      case 'sell': return nfl ? 'Not available in the NFL.' : 'Cash arrives now. Selling weakens the squad and upsets fans. Estimated fees are shown in the list.';
+      case 'debt': return 'Lenders will lend up to ' + money(b.debt.max) + ' this season. Scheduled repayment due: ' + money(p.sched * st.debt) + '. Current debt: ' + money(st.debt) + '. Interest rate about ' + (rateNow(p, st) * 100).toFixed(1) + '%.';
+      case 'price': return 'Range ' + b.price.min + '% to +' + b.price.max + '%. Higher prices raise revenue per fan but can empty seats and anger fans.';
+      case 'capex': return 'Investment pays back through extra revenue from next season. Selling property raises cash now but adds rent of 8% of the amount every year. Range ' + money(b.capex.min) + ' to ' + money(b.capex.max) + '.';
+      case 'academy': return 'An operating cost now; improves the squad next season and raises future sale fees. Up to ' + money(b.academy.max) + '.';
+      case 'owner': return (b.owner.max > 0 ? 'Owners can put in up to ' + money(b.owner.max) + ' this season. ' : 'No owner funding available this season. ') + (b.owner.min < 0 ? 'Dividends up to ' + money(-b.owner.min) + '.' : 'No dividends allowed.');
+    }
+  }
+  function kpi(label, v, pv) { return '<div class="kpi"><span class="k">' + label + '</span><span class="v">' + money(v) + '</span>' + (pv != null ? '<span class="d">' + arrow(v, pv) + ' vs previous</span>' : '') + '</div>'; }
+  function statusList(c, st) {
+    var L = st.last, fan = st.S >= 70 ? 'Very positive' : st.S >= 50 ? 'Positive' : st.S >= 35 ? 'Restless' : 'Angry';
+    return '<ul><li><strong>League:</strong> ' + E.tierName(c.data.sport, st.tier) + (st.para ? ' (receiving parachute payments)' : '') + '</li>' +
+      '<li><strong>Squad strength:</strong> ' + Math.round(st.Q) + ' out of 100 (50 = league average)</li>' +
+      '<li><strong>Fan mood:</strong> ' + fan + ' (' + Math.round(st.S) + ' out of 100)</li>' +
+      '<li><strong>Stadium filled:</strong> ' + Math.round(L.fill * 100) + '% at a ticket price index of ' + st.price.toFixed(2) + ' (1.00 = starting prices)</li></ul>';
+  }
+
+  function renderSeason() {
+    var c = simNow(), st = c.st, s = st.season, b = E.bounds(c.data.p, st, c.data.sport), ev = E.EVENTS[c.rnd[s].ev];
+    if (!G.draft) { G.draft = { s: s, dec: JSON.parse(JSON.stringify(E.DEFAULT_DEC)), text: '', activeMs: 0, wallStart: Date.now(), keys: 0, paste: 0 }; save(); }
+    var d = G.draft.dec, L = st.last, prev = st.history.length > 1 ? st.history[st.history.length - 2] : (st.history.length === 1 ? c.states[0].last : null);
+    var keys = E.ratiosForSeason(), stepId = 's' + (s + 1);
+    var rsDone = function () { var rs = G.rs[stepId] || {}; return keys.every(function (k) { return rs[k] && rs[k].done; }); };
+    var fieldsHtml = FIELDS.map(function (f) {
+      var dis = (f.k === 'buy' && b.buy.max === 0) || (f.k === 'sell' && b.sell.max === 0) || (f.k === 'owner' && b.owner.max === 0 && b.owner.min === 0);
+      var input = f.select ?
+        '<select id="d-' + f.k + '" aria-describedby="h-' + f.k + ' e-' + f.k + '"' + (dis ? ' disabled' : '') + '>' + E.SALES.map(function (sa, i) { return '<option value="' + i + '"' + (d.sell === i ? ' selected' : '') + '>' + sa.label + (i ? ' (about ' + money(E.saleFee(c.data.p, st, i)) + ')' : '') + '</option>'; }).join('') + '</select>' :
+        '<input type="number" inputmode="decimal" id="d-' + f.k + '" value="' + d[f.k] + '" min="' + b[f.k].min + '" max="' + b[f.k].max + '" step="1" aria-describedby="h-' + f.k + ' e-' + f.k + '"' + (dis ? ' disabled' : '') + '><span class="unit">' + f.unit + '</span>';
+      var label = f.k === 'academy' && c.data.sport === 'nfl' ? 'Scouting, draft and player development spending' : f.label;
+      return '<div class="field"><label for="d-' + f.k + '">' + label + '</label><span class="hint" id="h-' + f.k + '">' + esc(fieldHint(f.k, c, st, b)) + '</span>' + input + '<span class="error" id="e-' + f.k + '"></span></div>';
+    }).join('');
+
+    setView(
+      '<h1 id="view-title">Season ' + (s + 1) + ' of ' + E.SEASONS + ': ' + esc(c.club.name) + '</h1>' +
+      '<div class="callout' + (ev.id === 'quiet' ? '' : ' warn') + '"><h2 style="margin-top:0">News: ' + esc(ev.title) + '</h2><p>' + esc(ev.text) + '</p></div>' +
+      '<h2>Where the club stands</h2>' + statusList(c, st) +
+      '<div class="kpis">' + kpi('Revenue', L.revenue, prev && prev.revenue) + kpi('Net income', L.netIncome, prev && prev.netIncome) + kpi('Cash', L.cash, prev && prev.cash) + kpi('Debt', L.debt, prev && prev.debt) + '</div>' +
+      '<h2 id="stmt-h">Statements for ' + esc(L.label.toLowerCase()) + '</h2>' +
+      (L.real ? '<p class="hint">' + esc(c.data.note) + '</p>' : '') +
+      '<div class="two-col">' + incomeTable(c.data, L, prev) + balanceTable(c.data, L, prev) + '</div>' +
+      '<h2 id="step1-h">Step 1: calculate this season’s ratios</h2><p>Use the ' + esc(L.label.toLowerCase()) + ' column. Your decisions unlock when you finish.</p>' + ratioGuide() +
+      ratioTaskHtml(stepId, keys, L) +
+      '<h2 id="dec-h">Step 2: your decisions for Season ' + (s + 1) + '</h2>' +
+      '<form id="season-form" novalidate aria-labelledby="dec-h"><div id="season-errors"></div>' +
+      '<p id="lock-msg" class="callout warn"' + (rsDone() ? ' hidden' : '') + '>Finish Step 1 to unlock your decisions: enter the ratios and click "Check my answers". Answers that are wrong the first time need a second check, which then shows the correct answer.</p>' +
+      '<fieldset id="dec-fs" class="plain"' + (rsDone() ? '' : ' disabled') + '><legend class="sr-only">Decisions</legend>' +
+      '<p>Leave a field at 0 to keep things as they are. The projection updates as you type.</p><div class="dec-grid">' + fieldsHtml + '</div>' +
+      '<div class="actions"><button type="button" class="secondary" id="btn-reset">Reset to no change</button></div>' +
+      '<section class="panel" aria-labelledby="proj-h"><h3 id="proj-h" style="margin-top:0">Projection for Season ' + (s + 1) + '</h3><p class="hint">Assumes an average on-field result. The real result will vary.</p><div id="proj"></div></section>' +
+      '<div class="field"><label for="d-text">Your justification (at least ' + E.MIN_WORDS + ' words)</label>' +
+      '<span class="hint" id="h-text">Name at least one ratio you calculated and explain how it shaped your decisions, plus one risk you are accepting. Pasting is turned off in this box' + (G.acc ? ' (accommodation mode: pasting allowed and recorded)' : '') + '; type your own reasoning.</span>' +
+      '<textarea id="d-text" aria-describedby="h-text wc-text e-text" spellcheck="true">' + esc(G.draft.text) + '</textarea>' +
+      '<span class="wc" id="wc-text"></span><span class="error" id="e-text"></span><span class="sr-only" id="paste-msg" role="status" aria-live="polite"></span></div>' +
+      '<div class="actions"><button type="submit">Lock decisions and play Season ' + (s + 1) + '</button></div></fieldset></form>'
+    );
+    wireRatioTask(stepId, keys, L, function () {
+      document.getElementById('dec-fs').disabled = false; document.getElementById('lock-msg').hidden = true;
+      announce('Step 1 complete. Your decisions are unlocked.');
+    });
+    FIELDS.forEach(function (f) {
+      var el = document.getElementById('d-' + f.k);
+      ['input', 'change'].forEach(function (t) { el.addEventListener(t, function () { readDecisions(); updateProjection(); }); });
+    });
+    document.getElementById('btn-reset').addEventListener('click', function () {
+      G.draft.dec = JSON.parse(JSON.stringify(E.DEFAULT_DEC)); save();
+      FIELDS.forEach(function (f) { document.getElementById('d-' + f.k).value = 0; });
+      updateProjection(); announce('Decisions reset to no change.');
+    });
+    wireTextarea(document.getElementById('d-text'));
+    updateWordCount(); updateProjection();
+    document.getElementById('season-form').addEventListener('submit', onSeasonSubmit);
+    timerStart();
+    function readDecisions() { FIELDS.forEach(function (f) { var v = parseFloat(document.getElementById('d-' + f.k).value); G.draft.dec[f.k] = isFinite(v) ? v : 0; }); save(); }
+  }
+
+  function updateProjection() {
+    var c = simNow(), st = c.st, s = st.season, b = E.bounds(c.data.p, st, c.data.sport), inBounds = true;
+    E.DEC_KEYS.forEach(function (k) { var v = G.draft.dec[k]; if (!(v >= b[k].min && v <= b[k].max)) inBounds = false; });
+    var r = E.step(c.data, st, G.draft.dec, c.rnd[s], { preview: true }), L = r.L, warn = '';
+    if (r.state.admin) warn = '<div class="callout bad"><p><strong>Danger:</strong> projected cash runs out and lenders will not cover the gap. If this happens the club enters administration and the game ends.</p></div>';
+    else if (L.emergency > 0) warn = '<div class="callout warn"><p><strong>Watch:</strong> projected cash runs out; lenders would cover it with an emergency loan at a penalty rate.</p></div>';
+    else if (L.cash < 0.05 * st.rev0) warn = '<div class="callout warn"><p><strong>Watch:</strong> projected closing cash is very thin. A bad season could cause a cash crisis.</p></div>';
+    document.getElementById('proj').innerHTML = (inBounds ? '' : '<p class="error">Some decisions are outside the allowed range; the projection uses the nearest allowed value.</p>') + warn +
+      '<div class="table-wrap"><table><caption class="sr-only">Projected results</caption><thead><tr><th scope="col">Measure</th><th scope="col" class="num">Projected</th></tr></thead><tbody>' +
+      [['Revenue', money(L.revenue)], ['Wages', money(L.wages)], ['Net income', money(L.netIncome)], ['Closing cash', money(L.cash)], ['Closing debt', money(L.debt)], ['Total equity', money(L.equity)], ['Squad strength', Math.round(r.state.Q)]]
+        .map(function (x) { return '<tr><th scope="row">' + x[0] + '</th><td class="num">' + x[1] + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  }
+
+  function wireTextarea(ta) {
+    function blocked(e) {
+      G.draft.paste++; save();
+      if (G.acc) return;
+      e.preventDefault();
+      var pm = document.getElementById('paste-msg'); pm.textContent = '';
+      setTimeout(function () { pm.textContent = 'Pasting is turned off in this box. Please type your justification.'; }, 50);
+      document.getElementById('e-text').textContent = 'Pasting is turned off. Please type your justification.';
+    }
+    ta.addEventListener('paste', blocked);
+    ta.addEventListener('drop', blocked);
+    ta.addEventListener('beforeinput', function (e) { if (e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop' || e.inputType === 'insertFromPasteAsQuotation') blocked(e); });
+    ta.addEventListener('keydown', function (e) { if (e.key && (e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace') && !(e.ctrlKey || e.metaKey)) G.draft.keys++; });
+    ta.addEventListener('input', function () { G.draft.text = ta.value; updateWordCount(); save(); });
+  }
+  function updateWordCount() { var n = E.wordCount(G.draft.text); document.getElementById('wc-text').textContent = n + ' of ' + E.MIN_WORDS + ' words' + (n >= E.MIN_WORDS ? ' (minimum reached)' : ''); }
+
+  function onSeasonSubmit(e) {
+    e.preventDefault();
+    var c = simNow(), st = c.st, b = E.bounds(c.data.p, st, c.data.sport), errs = [];
+    FIELDS.forEach(function (f) {
+      var el = document.getElementById('d-' + f.k), er = document.getElementById('e-' + f.k), v = G.draft.dec[f.k];
+      if (el.disabled) { G.draft.dec[f.k] = 0; return; }
+      if (el.value.trim() === '' || !isFinite(parseFloat(el.value))) { el.setAttribute('aria-invalid', 'true'); er.textContent = 'Enter a number (0 for no change).'; errs.push(['d-' + f.k, f.label + ': enter a number']); }
+      else if (v < b[f.k].min || v > b[f.k].max) { el.setAttribute('aria-invalid', 'true'); er.textContent = 'Must be between ' + b[f.k].min + ' and ' + b[f.k].max + '.'; errs.push(['d-' + f.k, f.label + ': must be between ' + b[f.k].min + ' and ' + b[f.k].max]); }
+      else { el.removeAttribute('aria-invalid'); er.textContent = ''; }
+    });
+    var ta = document.getElementById('d-text'), n = E.wordCount(ta.value);
+    if (n < E.MIN_WORDS) { ta.setAttribute('aria-invalid', 'true'); document.getElementById('e-text').textContent = 'Write at least ' + E.MIN_WORDS + ' words (you have ' + n + ').'; errs.push(['d-text', 'Justification: at least ' + E.MIN_WORDS + ' words']); }
+    else { ta.removeAttribute('aria-invalid'); document.getElementById('e-text').textContent = ''; }
+    if (errs.length) return showErrors('season-errors', errs);
+    timerPause();
+    G.decs.push(E.DEC_KEYS.map(function (k) { return Math.round(G.draft.dec[k] * 10) / 10; }));
+    G.texts.push(G.draft.text);
+    G.times.push([Math.round(G.draft.activeMs / 1000), Math.round((Date.now() - G.draft.wallStart) / 1000), G.draft.keys, G.draft.paste]);
+    G.draft = null; G.phase = 'result'; save();
+    renderResult();
+  }
+
+  /* ---------- RESULT ---------- */
+  function renderResult() {
+    var c = simNow(), st = c.st, L = st.last;
+    var prev = st.history.length > 1 ? st.history[st.history.length - 2] : c.states[0].last;
+    var ev = E.EVENTS[c.rnd[L.season - 1].ev], over = st.admin || st.season >= E.SEASONS;
+    setView(
+      '<h1 id="view-title">Season ' + L.season + ' results: ' + esc(c.club.name) + '</h1>' +
+      (st.admin ? '<div class="callout bad"><h2 style="margin-top:0">The club has entered administration</h2><p>Cash ran out and lenders would not provide more credit. An administrator now controls the club, and in most leagues this brings a points deduction. Your ownership ends here.</p></div>' : '') +
+      '<h2>What happened</h2><ul><li><strong>News:</strong> ' + esc(ev.title) + '</li><li><strong>On the field:</strong> ' + esc(L.outcome) + '</li>' + L.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' +
+      '<div class="kpis">' + kpi('Revenue', L.revenue, prev.revenue) + kpi('Net income', L.netIncome, prev.netIncome) + kpi('Cash', L.cash, prev.cash) + kpi('Debt', L.debt, prev.debt) + '</div>' +
+      '<div class="callout"><p><strong>Follow the cash:</strong> net income was ' + money(L.netIncome) + ' but cash changed by ' + money(L.cash - prev.cash) + '. Use the cash flow table to see where the difference came from.</p></div>' +
+      '<div class="two-col">' + incomeTable(c.data, L, prev) + balanceTable(c.data, L, prev) + '</div>' + cashTable(L, prev.cash) +
+      (over ? '' : '<p>You will calculate ratios from these statements at the start of Season ' + (L.season + 1) + '.</p>') +
+      '<h2>Club status</h2>' + statusList(c, st) +
+      '<div class="actions"><button type="button" id="btn-next">' + (over ? 'See your final debrief' : 'Go to Season ' + (L.season + 1)) + '</button></div>'
+    );
+    document.getElementById('btn-next').addEventListener('click', function () {
+      if (over) { G.phase = 'debrief'; G.finishedAt = G.finishedAt || new Date().toISOString(); save(); renderDebrief(); }
+      else { G.phase = 'season'; save(); renderSeason(); }
+    });
+  }
+
+  /* ---------- DEBRIEF ---------- */
+  function lineChart(series, labels, title, desc) {
+    var W = 640, H = 280, m = { l: 64, r: 120, t: 16, b: 40 }, all = [];
+    series.forEach(function (s) { s.vals.forEach(function (v) { if (v != null) all.push(v); }); });
+    var lo = Math.min(0, Math.min.apply(null, all)), hi = Math.max(0, Math.max.apply(null, all)); if (hi === lo) hi = lo + 1;
+    var pad = (hi - lo) * 0.08; hi += pad; if (lo < 0) lo -= pad;
+    function x(i) { return m.l + i * (W - m.l - m.r) / (labels.length - 1); }
+    function y(v) { return m.t + (hi - v) * (H - m.t - m.b) / (hi - lo); }
+    var g = '';
+    for (var t = 0; t <= 4; t++) { var v = lo + (hi - lo) * t / 4; g += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#d5d9df" stroke-width="1"/><text x="' + (m.l - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="12" fill="#4a4a4a">' + money(v) + '</text>'; }
+    if (lo < 0) g += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="#4a4a4a" stroke-width="1"/>';
+    labels.forEach(function (lb, i) { g += '<text x="' + x(i) + '" y="' + (H - 14) + '" text-anchor="middle" font-size="12" fill="#4a4a4a">' + lb + '</text>'; });
+    var colors = ['var(--series-1)', 'var(--series-2)'], dashes = ['', ' stroke-dasharray="7 5"'];
+    series.forEach(function (s, si) {
+      var pts = []; s.vals.forEach(function (v, i) { if (v != null) pts.push([x(i), y(v), v, i]); });
+      g += '<polyline fill="none" stroke="' + colors[si] + '" stroke-width="2.5"' + dashes[si] + ' points="' + pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') + '"/>';
+      pts.forEach(function (p) { g += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4.5" fill="' + colors[si] + '" stroke="#fff" stroke-width="2"><title>' + esc(s.name) + ', ' + labels[p[3]] + ': ' + money(p[2]) + '</title></circle>'; });
+      var last = pts[pts.length - 1];
+      if (last) g += '<text x="' + (last[0] + 10) + '" y="' + (last[1] + 4 + (si ? 14 : -4)) + '" font-size="12" fill="#1a1a1a">' + esc(s.short) + ' ' + money(last[2]) + '</text>';
+    });
+    return '<figure class="chart"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-labelledby="ch-t ch-d"><title id="ch-t">' + esc(title) + '</title><desc id="ch-d">' + esc(desc) + '</desc>' + g + '</svg>' +
+      '<div class="legend" aria-hidden="true">' + series.map(function (s, i) { return '<span class="' + (i ? 's2' : '') + '">' + esc(s.name) + '</span>'; }).join('') + '</div></figure>';
+  }
+
+  function buildPayload(sc) {
+    var L = sc.me.final.last;
+    return { v: E.VERSION, n: G.name, c: G.code, a: G.attempt, k: G.k, g: G.guesses, d: G.decs, j: G.texts, t: G.times, q: ratioLog(), sm: Math.round((G.scoutMs || 0) / 1000),
+      st: G.startedAt, fi: G.finishedAt, acc: G.acc, sc: sc.total, r: { n: sc.me.final.history.length, ad: sc.me.final.admin ? 1 : 0, cash: Math.round(L.cash * 10) / 10 } };
+  }
+  function cv(data, x) { return x == null ? null : x * data.fx; }
+
+  function renderDebrief() {
+    var c = simNow(), data = c.data, st = c.st;
+    var sc = E.score(data, c.rnd, decObjs(G.decs), G.texts, ratioLog());
+    var me = sc.me.final, pas = sc.passive.final, first = c.states[0].last, L = me.last;
+    var g = E.setup(G.name, G.code), receipt = E.makeReceipt(buildPayload(sc));
+    var n = Math.max(me.history.length, pas.history.length) + 1, xl = [];
+    for (var i = 0; i < n; i++) xl.push(i ? 'S' + i : 'Start');
+    function pad(a) { while (a.length < n) a.push(null); return a; }
+    var myCash = pad([first.cash].concat(me.history.map(function (h) { return h.cash; }))), pCash = pad([first.cash].concat(pas.history.map(function (h) { return h.cash; })));
+    var pasText = pas.admin ? 'entered administration in Season ' + pas.history.length : 'survived all five seasons with ' + money(pas.last.cash) + ' cash and ' + money(pas.last.debt) + ' debt';
+    var myText = me.admin ? 'entered administration in Season ' + me.history.length : 'survived ' + me.history.length + ' seasons with ' + money(L.cash) + ' cash and ' + money(L.debt) + ' debt';
+    var correct = g.clubs.filter(function (cl, i) { return G.guesses[i] === E.clubById(cl.arch).health; }).length;
+    var hRows = [['Solvency (debt ratio, current ratio, survival)', 'solv', 35], ['Value created (market-value proxy, excluding owner money)', 'value', 30], ['Sustainability (wages-to-revenue)', 'sust', 20], ['On-field results and fan mood', 'field', 15]];
+    // real vs game comparison
+    var ry = data.real.years;
+    var compRows = me.history.map(function (h, idx) {
+      var y = ry[idx] || {};
+      function cell(v) { return v == null ? '<td class="num">n/a</td>' : '<td class="num">' + money(v) + '</td>'; }
+      var rwr = y.rev && y.wages ? ((y.wages / y.rev) * 100).toFixed(1) + '%' : 'n/a';
+      return '<tr><th scope="row">Season ' + h.season + (y.label ? ' / ' + esc(y.label) : '') + '</th>' + cell(h.revenue) + cell(cv(data, y.rev)) + '<td class="num">' + (h.ratios.wageRev * 100).toFixed(1) + '%</td><td class="num">' + rwr + '</td>' + cell(h.netIncome) + cell(cv(data, y.ni)) + cell(h.equity) + cell(cv(data, y.equity)) + '</tr>';
+    }).join('');
+    var ratioHist = '<div class="table-wrap"><table><caption>Your club’s ratios by season</caption><thead><tr><th scope="col">Ratio</th><th scope="col" class="num">Start</th>' + me.history.map(function (h) { return '<th scope="col" class="num">S' + h.season + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      E.RATIO_INFO.map(function (ri) { return '<tr><th scope="row">' + esc(ri.name) + '</th>' + [first].concat(me.history).map(function (h) { var v = h.ratios[ri.key]; return '<td class="num">' + (v === 'na' ? 'n/a' : v === 'nm' ? 'n/m' : E.fmtRatio(ri.key, v)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+    setView(
+      '<h1 id="view-title">Final debrief: ' + esc(c.club.name) + '</h1>' +
+      '<div class="callout ' + (me.admin ? 'bad' : 'ok') + '"><p class="lead" style="margin:0">Your club ' + myText + '. Your score: <strong>' + sc.total + ' out of 100</strong>.</p></div>' +
+      '<div class="table-wrap"><table><caption>Score breakdown</caption><thead><tr><th scope="col">Part</th><th scope="col" class="num">Points</th><th scope="col">How it is calculated</th></tr></thead><tbody>' +
+      '<tr><th scope="row">Management</th><td class="num">' + sc.mgmt + ' / 70</td><td>40 + (your club health index − the no-change index), between 0 and 70</td></tr>' +
+      '<tr><th scope="row">Ratio calculations</th><td class="num">' + sc.calc + ' / 15</td><td>' + sc.ratio.first + ' of ' + sc.ratio.n + ' correct on the first try (second-try answers earn half)</td></tr>' +
+      '<tr><th scope="row">Justifications</th><td class="num">' + sc.reflect + ' / 15</td><td>' + E.MIN_WORDS + '+ words each season played</td></tr>' +
+      '<tr class="total"><th scope="row">Total</th><td class="num">' + sc.total + ' / 100</td><td></td></tr></tbody></table></div>' +
+      '<h2>Compared to what? You versus changing nothing</h2><p>With the same news and the same on-field luck but no decisions, the club would have ' + pasText + '.</p>' +
+      lineChart([{ name: 'Your decisions', short: 'You', vals: myCash }, { name: 'No-change benchmark', short: 'No change', vals: pCash }], xl, 'Closing cash by season: your decisions versus the no-change benchmark',
+        'Line chart. Your closing cash ends at ' + money(L.cash) + '; the no-change benchmark ends at ' + money(pas.last.cash) + (pas.admin ? ' when it entered administration' : '') + '. Data table follows.') +
+      '<details><summary>Data table for the chart</summary><div class="table-wrap"><table><caption>Closing cash by season ($ millions)</caption><thead><tr><th scope="col">Season</th><th scope="col" class="num">Your decisions</th><th scope="col" class="num">No-change benchmark</th></tr></thead><tbody>' +
+      xl.map(function (lb, i) { return '<tr><th scope="row">' + lb + '</th><td class="num">' + (myCash[i] == null ? 'n/a (game over)' : money(myCash[i])) + '</td><td class="num">' + (pCash[i] == null ? 'n/a (administration)' : money(pCash[i])) + '</td></tr>'; }).join('') + '</tbody></table></div></details>' +
+      '<div class="table-wrap"><table><caption>Club health index (out of 100)</caption><thead><tr><th scope="col">Component</th><th scope="col" class="num">Max</th><th scope="col" class="num">You</th><th scope="col" class="num">No change</th></tr></thead><tbody>' +
+      hRows.map(function (r) { return '<tr><th scope="row">' + r[0] + '</th><td class="num">' + r[2] + '</td><td class="num">' + sc.hMe[r[1]].toFixed(1) + '</td><td class="num">' + sc.hPas[r[1]].toFixed(1) + '</td></tr>'; }).join('') +
+      '<tr class="total"><th scope="row">Total</th><td class="num">100</td><td class="num">' + sc.hMe.total.toFixed(1) + '</td><td class="num">' + sc.hPas.total.toFixed(1) + '</td></tr></tbody></table></div>' +
+      '<p class="hint">Assumptions drive answers: a different index would rank decisions differently.</p>' + ratioHist +
+      '<h2>The real club behind your club</h2>' +
+      '<p>Your club was the <strong>' + data.health + '</strong> club. Its starting statements were based on the real accounts of <strong>' + esc(data.real.name) + '</strong> for the ' + esc(lc(data.period)) + '. ' + esc(data.real.note) + '</p>' +
+      '<ul>' + data.real.story.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' +
+      (ry.length ? '<div class="table-wrap"><table><caption>Your seasons versus the real club’s next years (US$ millions at the starting exchange rate)</caption><thead><tr><th scope="col">Season / real year</th><th scope="col" class="num">Your revenue</th><th scope="col" class="num">Real revenue</th><th scope="col" class="num">Your wages-to-revenue</th><th scope="col" class="num">Real wages-to-revenue</th><th scope="col" class="num">Your net income</th><th scope="col" class="num">Real net income</th><th scope="col" class="num">Your equity</th><th scope="col" class="num">Real equity</th></tr></thead><tbody>' + compRows + '</tbody></table></div>' : '<p>The real club did not publish comparable accounts for the following years.</p>') +
+      '<p><strong>Real outcome:</strong> ' + esc(data.real.outcome) + ' <strong>Your outcome:</strong> ' + (me.admin ? 'administration.' : 'survived.') + '</p>' +
+      '<p class="hint">Real figures are converted at the starting year’s exchange rate so that currency moves do not distort the comparison. "n/a" means the figure was not available.</p>' +
+      '<h2>Your scouting diagnosis</h2><p>You diagnosed ' + correct + ' of 3 clubs correctly.</p><ul>' +
+      g.clubs.map(function (cl, i) { var ar = E.clubById(cl.arch); return '<li>' + esc(cl.name) + ': you said <strong>' + esc(G.guesses[i] || 'none') + '</strong>; it was <strong>' + ar.health + '</strong> (' + esc(ar.real.name) + ', ' + esc(lc(ar.period)) + ').</li>'; }).join('') + '</ul>' +
+      '<h2>Questions to take to the discussion</h2><ol>' +
+      '<li>Follow the cash: in which season did your net income and your cash change tell different stories, and why?</li>' +
+      '<li>Which ratio warned you earliest about trouble, and which one was misleading for a sports club?</li>' +
+      '<li>Who bears the risk, and who captures the value? If your club had failed, who would have lost money: owners, lenders, players, fans or the town?</li></ol>' +
+      '<h2 id="receipt-h">Your receipt code</h2><p>Copy the whole code and paste it into the Canvas assignment. It contains your decisions, ratio answers, justifications and time log, and lets your instructor replay your game.</p>' +
+      '<label for="receipt" class="sr-only">Receipt code</label><textarea id="receipt" class="receipt" readonly>' + esc(receipt) + '</textarea>' +
+      '<div class="actions"><button type="button" id="btn-copy">Copy receipt code</button><span id="copy-msg" role="status" aria-live="polite"></span></div>' +
+      '<p><button type="button" class="link" id="btn-home">Return to the start screen</button></p>'
+    );
+    document.getElementById('btn-copy').addEventListener('click', function () { copyText(document.getElementById('receipt'), document.getElementById('copy-msg')); });
+    document.getElementById('btn-home').addEventListener('click', function () { G = null; document.getElementById('hdr-meta').textContent = 'SPM 5506'; renderStart(); });
+  }
+
+  function copyText(ta, msgEl) {
+    function ok() { msgEl.textContent = 'Copied. Now paste it into Canvas.'; }
+    function manual() { ta.focus(); ta.select(); msgEl.textContent = 'Press Ctrl+C (or Command+C on a Mac) to copy the selected code.'; }
+    function fallback() { try { ta.focus(); ta.select(); if (document.execCommand('copy')) ok(); else manual(); } catch (e) { manual(); } }
+    try { if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(ta.value).then(ok, fallback); else fallback(); } catch (e) { fallback(); }
+  }
+
+  
+  if (window.APP_MODE === 'instructor') renderInstructor(); else renderStart();
+})();
+
+</script>
+</body>
+</html>
