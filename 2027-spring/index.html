@@ -109,16 +109,16 @@ footer.site { max-width: 62rem; margin: 2rem auto 1rem; padding: 0 1rem; font-si
 <header class="site"><div class="inner"><p class="title">Club Owner: Sport Finance Simulation</p><p class="meta" id="hdr-meta">SPM 5506</p></div></header>
 <main id="main" tabindex="-1"></main>
 <div id="sr-status" class="sr-only" role="status" aria-live="polite"></div>
-<footer class="site"><p>Clubs are anonymised. Starting statements are based on real clubs’ published accounts, converted to US dollars; later seasons are simulated from your decisions. Everything runs in your browser: nothing you type is sent anywhere.</p><p>Game version 3 (receipts start with R3.), built 17 December 2026.</p></footer>
+<footer class="site"><p>Clubs are anonymised. Starting statements are based on real clubs’ published accounts, converted to US dollars; later seasons are simulated from your decisions. Everything runs in your browser: nothing you type is sent anywhere.</p><p>Game version 4 (receipts start with R4.), built 17 December 2026.</p></footer>
 <script>
 window.APP_MODE = 'student';
 /*ENGINE-START*/
 var ENGINE = (function () {
   'use strict';
-  var VERSION = 3;
+  var VERSION = 4;
   var SEASONS = 5;
   var MIN_WORDS = 30;
-  var SALT = 'SPM5506|club-owner|v3';
+  var SALT = 'SPM5506|club-owner|v4';
 
   /* ---------- hashing and seeded random numbers ---------- */
   function cyrb53(str, seed) {
@@ -426,6 +426,7 @@ var ENGINE = (function () {
     };
     st.last = L;
     st.equity0 = L.equity;
+    st.tier0 = p.tier;
     st.value0 = Math.max(1, k * R0 - nd0);
     return st;
   }
@@ -711,14 +712,20 @@ var ENGINE = (function () {
 
   function healthIndex(st) {
     var L = st.last, r = L.ratios;
-    var solv = st.admin ? 0 : 17.5 * clamp((1.2 - r.debtRatio) / 0.7, 0, 1) + 17.5 * clamp((r.current - 0.3) / 0.9, 0, 1);
+    var solv = st.admin ? 0 : 10 * clamp((1.2 - r.debtRatio) / 0.7, 0, 1) + 10 * clamp((r.current - 0.3) / 0.9, 0, 1);
     var V = Math.max(0, st.k * L.revenue - (L.debt - L.cash));
     var dVal = V - st.value0 - st.netOwner;
-    var value = st.admin ? 0 : 30 * clamp((dVal / st.value0 + 0.3) / 0.9, 0, 1);
-    var sust = 20 * clamp((0.9 - r.wageRev) / 0.35, 0, 1);
+    var value = st.admin ? 0 : 25 * clamp((dVal / st.value0 + 0.3) / 0.9, 0, 1);
+    var sust = 10 * clamp((0.9 - r.wageRev) / 0.35, 0, 1);
     var perfAvg = st.history.length ? st.history.reduce(function (a, h) { return a + h.perf; }, 0) / st.history.length : 50;
-    var field = 7.5 * perfAvg / 100 + 7.5 * st.S / 100;
-    return { solv: solv, value: value, sust: sust, field: field, total: solv + value + sust + field };
+    var field = 5 * perfAvg / 100 + 5 * st.S / 100;
+    // Foundation for the future: revenue kept, division kept, squad strength kept.
+    var revKept = clamp((L.revenue / st.rev0 - 0.5) / 0.5, 0, 1);
+    var div = st.tier <= st.tier0 ? 1 : (st.tier === st.tier0 + 1 ? 0.35 : 0);
+    var squad = clamp((st.Q - 30) / 30, 0, 1);
+    var found = st.admin ? 0 : 14 * revKept + 11 * div + 10 * squad;
+    return { solv: solv, value: value, sust: sust, field: field, found: found, revKept: L.revenue / st.rev0, divKept: st.tier <= st.tier0, squadQ: st.Q,
+      total: solv + value + sust + field + found };
   }
 
   function wordCount(t) { var m = String(t || '').trim().match(/\S+/g); return m ? m.length : 0; }
@@ -742,7 +749,7 @@ var ENGINE = (function () {
     var reflect = played ? 15 * good / played : 0;
     var rp = ratioPoints(ratioLog);
     var calc = rp.n ? 15 * rp.pts / rp.n : 0;
-    var mgmt = clamp(40 + (hMe.total - hPas.total), 0, 70);
+    var mgmt = clamp(40 + 0.75 * (hMe.total - hPas.total), 0, 70);
     return { total: Math.round(mgmt + reflect + calc), mgmt: Math.round(mgmt), reflect: Math.round(reflect), calc: Math.round(calc), ratio: rp,
       me: me, passive: pas, hMe: hMe, hPas: hPas, finished: me.final.admin || played === SEASONS };
   }
@@ -750,17 +757,17 @@ var ENGINE = (function () {
   /* ---------- receipts ---------- */
   function b64encode(str) { var bytes = new TextEncoder().encode(str), bin = ''; for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function b64decode(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var bin = atob(s), bytes = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return new TextDecoder().decode(bytes); }
-  function makeReceipt(payload) { var json = JSON.stringify(payload); return 'R3.' + b64encode(json) + '.' + hashHex(json + '|' + SALT); }
+  function makeReceipt(payload) { var json = JSON.stringify(payload); return 'R4.' + b64encode(json) + '.' + hashHex(json + '|' + SALT); }
   function parseReceipt(code) {
     var c = String(code || '').replace(/\s+/g, '');
-    var m = c.match(/^R3\.([A-Za-z0-9_-]+)\.([0-9a-f]+)$/);
+    var m = c.match(/^R4\.([A-Za-z0-9_-]+)\.([0-9a-f]+)$/);
     if (!m) return { error: 'Not a valid receipt code (wrong format or incomplete copy).' };
     var json, payload;
     try { json = b64decode(m[1]); } catch (e) { return { error: 'Receipt could not be decoded (characters changed or missing).' }; }
     try { payload = JSON.parse(json); } catch (e) { return { error: 'Receipt content is corrupted.' }; }
     return { payload: payload, checksumOk: hashHex(json + '|' + SALT) === m[2] };
   }
-  function findReceipts(text) { return (String(text || '').replace(/\s+/g, '').match(/R3\.[A-Za-z0-9_-]+\.[0-9a-f]{14}/g)) || []; }
+  function findReceipts(text) { return (String(text || '').replace(/\s+/g, '').match(/R4\.[A-Za-z0-9_-]+\.[0-9a-f]{14}/g)) || []; }
 
   // statement for scouting/season ratio tasks: which L to use at a step
   function truthFor(L, key) { return L.ratios[key]; }
@@ -783,7 +790,7 @@ var ENGINE = (function () {
   var E = ENGINE;
   var $main = document.getElementById('main');
   var $status = document.getElementById('sr-status');
-  var LS_PREFIX = 'spm5506-clubowner3-';
+  var LS_PREFIX = 'spm5506-clubowner4-';
   var G = null;
   var timer = { segStart: null };
   var LETTERS = 'ABC';
@@ -1112,7 +1119,7 @@ var ENGINE = (function () {
       case 'pay': return 'Wage bill last season: ' + money(L.wages) + '. ' + (nfl ? 'Salary cap this season: ' + money(b.capInfo.cap) + '; floor: ' + money(b.capInfo.floor) + '. Payroll is held between the two.' : 'Existing contracts add about ' + Math.round(p.drift * 100) + '% a year before your change. Higher wages raise squad strength.') + ' Range ' + b.pay.min + '% to +' + b.pay.max + '%.';
       case 'buy': return nfl ? 'The NFL has no transfer fees: players arrive through free agency (payroll) and the draft (scouting spending).' : 'Paid in cash now but expensed over several years as amortisation. New players also add wages of about 12% of the fee each year. Up to ' + money(b.buy.max) + '.';
       case 'sell': return nfl ? 'Not available in the NFL.' : 'Cash arrives now. Selling weakens the squad and upsets fans. Estimated fees are shown in the list.';
-      case 'debt': return 'Lenders will lend up to ' + money(b.debt.max) + ' this season. Scheduled repayment due: ' + money(p.sched * st.debt) + '. Current debt: ' + money(st.debt) + '. Interest rate about ' + (rateNow(p, st) * 100).toFixed(1) + '%.';
+      case 'debt': return 'Lenders will lend up to ' + money(b.debt.max) + ' this season. ' + (b.debt.min < 0 ? 'You can repay up to ' + money(-b.debt.min) + ' (limited by the cash you start the season with). ' : 'You cannot make an extra repayment this season: the club starts the season with ' + money(st.cash) + ' in cash, and repayments come from opening cash, not from money raised this season. ') + 'Scheduled repayment due: ' + money(p.sched * st.debt) + '. Current debt: ' + money(st.debt) + '. Interest rate about ' + (rateNow(p, st) * 100).toFixed(1) + '%.';
       case 'price': return 'Range ' + b.price.min + '% to +' + b.price.max + '%. Higher prices raise revenue per fan but can empty seats and anger fans.';
       case 'capex': return 'Investment pays back through extra revenue from next season. Selling property raises cash now but adds rent of 8% of the amount every year. Range ' + money(b.capex.min) + ' to ' + money(b.capex.max) + '.';
       case 'academy': return 'An operating cost now; improves the squad next season and raises future sale fees. Up to ' + money(b.academy.max) + '.';
@@ -1132,7 +1139,8 @@ var ENGINE = (function () {
     var c = simNow(), st = c.st, s = st.season, b = E.bounds(c.data.p, st, c.data.sport), ev = E.EVENTS[c.rnd[s].ev];
     if (!G.draft) { G.draft = { s: s, dec: JSON.parse(JSON.stringify(E.DEFAULT_DEC)), text: '', activeMs: 0, wallStart: Date.now(), keys: 0, paste: 0 }; save(); }
     var d = G.draft.dec, L = st.last, prev = st.history.length > 1 ? st.history[st.history.length - 2] : (st.history.length === 1 ? c.states[0].last : null);
-    var keys = E.ratiosForSeason(), stepId = 's' + (s + 1);
+    // Season 1 uses the same starting statements the student already analysed while scouting.
+    var keys = s === 0 ? [] : E.ratiosForSeason(), stepId = 's' + (s + 1);
     var rsDone = function () { var rs = G.rs[stepId] || {}; return keys.every(function (k) { return rs[k] && rs[k].done; }); };
     var fieldsHtml = FIELDS.map(function (f) {
       var dis = (f.k === 'buy' && b.buy.max === 0) || (f.k === 'sell' && b.sell.max === 0) || (f.k === 'owner' && b.owner.max === 0 && b.owner.min === 0);
@@ -1146,13 +1154,15 @@ var ENGINE = (function () {
     setView(
       '<h1 id="view-title">Season ' + (s + 1) + ' of ' + E.SEASONS + ': ' + esc(c.club.name) + '</h1>' +
       '<div class="callout' + (ev.id === 'quiet' ? '' : ' warn') + '"><h2 style="margin-top:0">News: ' + esc(ev.title) + '</h2><p>' + esc(ev.text) + '</p></div>' +
+      (s === 0 && c.data.health === 'distressed' ? '<div class="callout bad"><h2 style="margin-top:0">This is a survival challenge</h2><p>Real clubs with finances like these ended in administration or needed an emergency rescue. Do not expect to turn this club around in five seasons. Your goal is to keep it alive <strong>and</strong> leave something to build on: keep as much revenue as you can, try to stay in your division, and keep a squad that can compete. Selling everything may keep the lights on, but it leaves very little for the future, and your score reflects that.</p></div>' : '') +
       '<h2>Where the club stands</h2>' + statusList(c, st) +
       '<div class="kpis">' + kpi('Revenue', L.revenue, prev && prev.revenue) + kpi('Net income', L.netIncome, prev && prev.netIncome) + kpi('Cash', L.cash, prev && prev.cash) + kpi('Debt', L.debt, prev && prev.debt) + '</div>' +
       '<h2 id="stmt-h">Statements for ' + esc(L.label.toLowerCase()) + '</h2>' +
       (L.real ? '<p class="hint">' + esc(c.data.note) + '</p>' : '') +
       '<div class="two-col">' + incomeTable(c.data, L, prev) + balanceTable(c.data, L, prev) + '</div>' +
+      (s === 0 ? scoutRecap(L) :
       '<h2 id="step1-h">Step 1: calculate this season’s ratios</h2><p>Use the ' + esc(L.label.toLowerCase()) + ' column. Your decisions unlock when you finish.</p>' + ratioGuide() +
-      ratioTaskHtml(stepId, keys, L) +
+      ratioTaskHtml(stepId, keys, L)) +
       '<h2 id="dec-h">Step 2: your decisions for Season ' + (s + 1) + '</h2>' +
       '<form id="season-form" novalidate aria-labelledby="dec-h"><div id="season-errors"></div>' +
       '<p id="lock-msg" class="callout warn"' + (rsDone() ? ' hidden' : '') + '>Finish Step 1 to unlock your decisions: enter the ratios and click "Check my answers". Answers that are wrong the first time need a second check, which then shows the correct answer.</p>' +
@@ -1215,6 +1225,18 @@ var ENGINE = (function () {
     ta.addEventListener('input', function () { G.draft.text = ta.value; updateWordCount(); save(); });
   }
   function updateWordCount() { var n = E.wordCount(G.draft.text); document.getElementById('wc-text').textContent = n + ' of ' + E.MIN_WORDS + ' words' + (n >= E.MIN_WORDS ? ' (minimum reached)' : ''); }
+
+  function scoutRecap(L) {
+    var rs = G.rs['c' + G.k] || {};
+    return '<h2 id="step1-h">Step 1: your ratios from scouting</h2>' +
+      '<p>No season has been played yet: these are the same starting statements you analysed when you scouted this club, so your ratios are already done. Use them to plan your first decisions. From Season 2 on, you will calculate the ratios from each new set of statements.</p>' +
+      '<div class="table-wrap"><table><caption>Starting ratios for this club</caption><thead><tr><th scope="col">Ratio</th><th scope="col">Your answer</th><th scope="col" class="num">Correct value</th><th scope="col">Status</th></tr></thead><tbody>' +
+      E.SCOUT_RATIOS.map(function (key) {
+        var r = rs[key] || {}, truth = L.ratios[key], correct = r.a1 === 1 || r.a2 === 1;
+        var ans = r.a1 === 1 ? r.ans1 : (r.ans2 || r.ans1 || '');
+        return '<tr><th scope="row">' + esc(E.ratioInfo(key).name) + '</th><td>' + esc(ans === 'NM' ? 'Not meaningful' : ans) + ' ' + (correct ? '<span class="ok-text">(correct)</span>' : '<span class="bad-text">(not correct)</span>') + '</td><td class="num">' + esc(E.fmtRatio(key, truth)) + '</td><td>' + badge(E.ratioStatus(key, truth)) + '</td></tr>';
+      }).join('') + '</tbody></table></div>' + ratioGuide();
+  }
 
   function onSeasonSubmit(e) {
     e.preventDefault();
@@ -1284,6 +1306,24 @@ var ENGINE = (function () {
       '<div class="legend" aria-hidden="true">' + series.map(function (s, i) { return '<span class="' + (i ? 's2' : '') + '">' + esc(s.name) + '</span>'; }).join('') + '</div></figure>';
   }
 
+  function foundationPanel(c, me, first, sc) {
+    var L = me.last, h = sc.hMe;
+    if (me.admin) return '<h2>What is left to build on?</h2><p>The club entered administration, so control passed to an administrator. Look back at the season where cash ran out: which decision, made one season earlier, could have bought more time?</p>';
+    var f = h.found, tierWord = c.data.sport === 'nfl' ? 'still in the league' : (h.divKept ? 'kept its division' : 'was relegated');
+    var verdict = f >= 24 ? '<strong>There is a path forward.</strong> The club survived with most of its revenue, its place in the league structure and a squad that can compete. A future owner has something real to build on.' :
+      f >= 12 ? '<strong>Alive, but fragile.</strong> The club survived, but it gave up a lot to do it. A future owner would be rebuilding revenue or the squad before anything else.' :
+      '<strong>A shell of a club.</strong> The club survived on paper, but most of what produces revenue (the squad, the division, the fan base) has gone. Survival bought time, not a future.';
+    function trend(a, b) { return b > a + 0.5 ? 'improved' : (b < a - 0.5 ? 'worsened' : 'about the same'); }
+    return '<h2>What is left to build on?</h2><p>' + verdict + '</p><div class="table-wrap"><table><caption>Foundation for the future</caption><thead><tr><th scope="col">Measure</th><th scope="col">Start</th><th scope="col">After your seasons</th></tr></thead><tbody>' +
+      '<tr><th scope="row">Revenue</th><td>' + money(first.revenue) + '</td><td>' + money(L.revenue) + ' (' + Math.round(h.revKept * 100) + '% of the start)</td></tr>' +
+      '<tr><th scope="row">Division</th><td>' + E.tierName(c.data.sport, c.data.p.tier) + '</td><td>' + E.tierName(c.data.sport, me.tier) + ' (' + tierWord + ')</td></tr>' +
+      '<tr><th scope="row">Squad strength (50 = league average)</th><td>' + Math.round(c.data.p.Q0) + '</td><td>' + Math.round(h.squadQ) + '</td></tr>' +
+      '<tr><th scope="row">Operating result before player trading (EBITDA)</th><td>' + money(first.ebitda) + '</td><td>' + money(L.ebitda) + ' (' + trend(first.ebitda, L.ebitda) + ')</td></tr>' +
+      '<tr><th scope="row">Wages-to-revenue</th><td>' + E.fmtRatio('wageRev', first.ratios.wageRev) + '</td><td>' + E.fmtRatio('wageRev', L.ratios.wageRev) + '</td></tr>' +
+      '<tr><th scope="row">Debt ratio</th><td>' + E.fmtRatio('debtRatio', first.ratios.debtRatio) + '</td><td>' + E.fmtRatio('debtRatio', L.ratios.debtRatio) + '</td></tr>' +
+      '</tbody></table></div><p class="hint">Foundation score: ' + f.toFixed(1) + ' of 35 (revenue kept 14, division kept 11, squad strength 10).</p>';
+  }
+
   function buildPayload(sc) {
     var L = sc.me.final.last;
     return { v: E.VERSION, n: G.name, c: G.code, a: G.attempt, k: G.k, g: G.guesses, d: G.decs, j: G.texts, t: G.times, q: ratioLog(), sm: Math.round((G.scoutMs || 0) / 1000),
@@ -1303,7 +1343,7 @@ var ENGINE = (function () {
     var pasText = pas.admin ? 'entered administration in Season ' + pas.history.length : 'survived all five seasons with ' + money(pas.last.cash) + ' cash and ' + money(pas.last.debt) + ' debt';
     var myText = me.admin ? 'entered administration in Season ' + me.history.length : 'survived ' + me.history.length + ' seasons with ' + money(L.cash) + ' cash and ' + money(L.debt) + ' debt';
     var correct = g.clubs.filter(function (cl, i) { return G.guesses[i] === E.clubById(cl.arch).health; }).length;
-    var hRows = [['Solvency (debt ratio, current ratio, survival)', 'solv', 35], ['Value created (market-value proxy, excluding owner money)', 'value', 30], ['Sustainability (wages-to-revenue)', 'sust', 20], ['On-field results and fan mood', 'field', 15]];
+    var hRows = [['Foundation for the future (revenue kept, division kept, squad strength)', 'found', 35], ['Value created (market-value proxy, excluding owner money)', 'value', 25], ['Solvency (debt ratio, current ratio, survival)', 'solv', 20], ['Sustainability (wages-to-revenue)', 'sust', 10], ['On-field results and fan mood', 'field', 10]];
     // real vs game comparison
     var ry = data.real.years;
     var compRows = me.history.map(function (h, idx) {
@@ -1318,10 +1358,11 @@ var ENGINE = (function () {
       '<h1 id="view-title">Final debrief: ' + esc(c.club.name) + '</h1>' +
       '<div class="callout ' + (me.admin ? 'bad' : 'ok') + '"><p class="lead" style="margin:0">Your club ' + myText + '. Your score: <strong>' + sc.total + ' out of 100</strong>.</p></div>' +
       '<div class="table-wrap"><table><caption>Score breakdown</caption><thead><tr><th scope="col">Part</th><th scope="col" class="num">Points</th><th scope="col">How it is calculated</th></tr></thead><tbody>' +
-      '<tr><th scope="row">Management</th><td class="num">' + sc.mgmt + ' / 70</td><td>40 + (your club health index − the no-change index), between 0 and 70</td></tr>' +
+      '<tr><th scope="row">Management</th><td class="num">' + sc.mgmt + ' / 70</td><td>40 + ¾ × (your club health index − the no-change index), between 0 and 70</td></tr>' +
       '<tr><th scope="row">Ratio calculations</th><td class="num">' + sc.calc + ' / 15</td><td>' + sc.ratio.first + ' of ' + sc.ratio.n + ' correct on the first try (second-try answers earn half)</td></tr>' +
       '<tr><th scope="row">Justifications</th><td class="num">' + sc.reflect + ' / 15</td><td>' + E.MIN_WORDS + '+ words each season played</td></tr>' +
       '<tr class="total"><th scope="row">Total</th><td class="num">' + sc.total + ' / 100</td><td></td></tr></tbody></table></div>' +
+      foundationPanel(c, me, first, sc) +
       '<h2>Compared to what? You versus changing nothing</h2><p>With the same news and the same on-field luck but no decisions, the club would have ' + pasText + '.</p>' +
       lineChart([{ name: 'Your decisions', short: 'You', vals: myCash }, { name: 'No-change benchmark', short: 'No change', vals: pCash }], xl, 'Closing cash by season: your decisions versus the no-change benchmark',
         'Line chart. Your closing cash ends at ' + money(L.cash) + '; the no-change benchmark ends at ' + money(pas.last.cash) + (pas.admin ? ' when it entered administration' : '') + '. Data table follows.') +
@@ -1342,6 +1383,7 @@ var ENGINE = (function () {
       '<h2>Questions to take to the discussion</h2><ol>' +
       '<li>Follow the cash: in which season did your net income and your cash change tell different stories, and why?</li>' +
       '<li>Which ratio warned you earliest about trouble, and which one was misleading for a sports club?</li>' +
+      (data.health === 'distressed' ? '<li>You survived (or did not). What is left to build on, and what would the next owner need to do in the next five seasons?</li>' : '') +
       '<li>Who bears the risk, and who captures the value? If your club had failed, who would have lost money: owners, lenders, players, fans or the town?</li></ol>' +
       '<h2 id="receipt-h">Your receipt code</h2><p>Copy the whole code and paste it into the Canvas assignment. It contains your decisions, ratio answers, justifications and time log, and lets your instructor replay your game.</p>' +
       '<label for="receipt" class="sr-only">Receipt code</label><textarea id="receipt" class="receipt" readonly>' + esc(receipt) + '</textarea>' +
